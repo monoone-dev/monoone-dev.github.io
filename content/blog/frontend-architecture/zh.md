@@ -1,6 +1,6 @@
 本指南介绍我们如何组织大型前端：一个工作区、多个应用、多个团队，每个文件都有一条规则。我们用 **Nx** 和 **Angular** 来构建它，把共享状态放在 **NgRx** 中，并在 store 前面放一个**可选的 facade**。随后，我们逐条规则地展示同一套架构在 **React 搭配 Next.js** 和 **Vue 搭配 Nuxt** 中的样子。
 
-示例基于 **Angular 22** 搭配 NgRx 22、**React 19** 搭配 Next.js 16、**TanStack Query** 和 **Zustand**，以及 **Vue 3.5** 搭配 Nuxt 4 和 **Pinia 3**。
+示例基于 **Angular 22** 搭配 NgRx 22、**React 19** 搭配 Next.js 16、**TanStack Query** 和 **Zustand**，以及 **Vue 3.5** 搭配 Nuxt 4.7 和 **Pinia 4**。
 
 这套架构不是我们的发明。它的核心由 **Manfred Steyer** 提出并发表。他是 Angular 培训师和顾问，Angular 方向的 Google Developer Expert，也是 [ANGULARarchitects](https://www.angulararchitects.io/) 的创办者。他的思路是：按**领域纵向**切分前端，按**库类型横向**切分前端；领域之间只能通过显式的 API 交流；这些界线由工具来执行，而不是靠 wiki。第 2 节会准确列出哪些来自他，哪些来自 Nx，哪些是我们补充的。
 
@@ -1692,135 +1692,234 @@ export { VehicleBadge } from '@fleetline/fleet/ui-vehicle-badge';
 
 ## 13. Vue 和 Nuxt
 
-Vue 的对应关系更加直接，因为 Pinia 的 setup store 和 NgRx Signal Store 很像，而 composable 天然就是 facade 的形状。Nx 用 `@nx/vue` 和 `@nx/nuxt` 构建 Vue 和 Nuxt 项目。
+Vue 的对应关系更加直接，因为 Pinia 的 setup store 和 NgRx Signal Store 很像，而 composable 天然就是 facade 的形状。
 
-同一个工作区换成 Nuxt 应用，并列出此用例的全部文件：
+本节展示我们在自己的 Nuxt 工作区中使用的方案：**一个 Nuxt 应用**，库是 `libs/` 下的普通文件夹，用路径别名代替包，并用 **Sheriff**（第 8.4 节）代替 Nx 来检查边界。标签和规则与第 8 节相同；变化的只是检查它们的工具。当 Fleetline 需要第二个 Nuxt 应用时，同样的文件夹可以原样移入一个使用 `@nx/vue` 和 `@nx/nuxt` 的 Nx 工作区，由 `@nx/enforce-module-boundaries` 接替 Sheriff。
+
+示例基于 **Vue 3.5**、启用 `compatibilityVersion: 5` 的 **Nuxt 4.7**、**Pinia 4**、**VueUse 15** 和 **TypeScript 6**。
+
+基于 Nuxt 的 `backoffice` 应用，并列出此用例的全部文件：
 
 ```tree
-fleetline/
-├── nx.json
+backoffice/
 ├── package.json
-├── tsconfig.base.json
-├── eslint.config.mjs
-├── apps/
-│   └── backoffice/
-│       ├── project.json
-│       ├── nuxt.config.ts
-│       ├── tsconfig.json
-│       ├── public/
-│       └── app/
-│           ├── app.vue
-│           ├── layouts/
-│           │   ├── default.vue
-│           │   └── maintenance.vue
-│           ├── middleware/
-│           │   └── maintenance-read.ts
-│           └── pages/
-│               ├── index.vue
-│               └── maintenance/
-│                   └── depots/
-│                       └── [depotId]/
-│                           └── work-orders.vue
+├── nuxt.config.ts
+├── tsconfig.json
+├── sheriff.config.ts
+├── eslint.config.ts
+├── app/
+│   ├── app.vue
+│   ├── layouts/
+│   │   └── default.vue
+│   ├── middleware/
+│   │   └── maintenance-read.ts
+│   ├── plugins/
+│   │   └── pinia-plugins.ts
+│   └── pages/
+│       ├── index.vue
+│       └── maintenance/
+│           └── [depotId]/
+│               └── [[screen]].vue
 └── libs/
     ├── maintenance/
+    │   ├── api/
+    │   │   └── index.ts
     │   ├── feature-shell/
-    │   │   └── src/
-    │   │       ├── index.ts
-    │   │       └── lib/
-    │   │           ├── MaintenanceLayout.vue
-    │   │           └── require-maintenance-read.ts
+    │   │   ├── index.ts
+    │   │   ├── MaintenanceShell.vue
+    │   │   ├── maintenance-views.ts
+    │   │   └── require-maintenance-read.ts
     │   ├── feature-work-orders/
-    │   │   └── src/
-    │   │       ├── index.ts
-    │   │       └── lib/
-    │   │           ├── WorkOrdersPage.vue
-    │   │           └── WorkOrdersPage.spec.ts
+    │   │   ├── index.ts
+    │   │   ├── WorkOrdersScreen.vue
+    │   │   └── WorkOrdersScreen.test.ts
     │   ├── ui-work-order-card/
-    │   │   └── src/
-    │   │       ├── index.ts
-    │   │       └── lib/
-    │   │           ├── WorkOrderCard.vue
-    │   │           └── StatusFilter.vue
+    │   │   ├── index.ts
+    │   │   ├── WorkOrderCard.vue
+    │   │   └── StatusFilter.vue
     │   ├── data-access/
-    │   │   ├── project.json
-    │   │   ├── tsconfig.json
-    │   │   └── src/
-    │   │       ├── index.ts
-    │   │       └── lib/
-    │   │           ├── work-orders.http.ts
-    │   │           ├── work-orders.store.ts
-    │   │           ├── work-orders.store.spec.ts
-    │   │           ├── work-orders.providers.ts
-    │   │           └── use-work-orders.ts
+    │   │   ├── index.ts
+    │   │   ├── __mocks__/
+    │   │   │   └── work-orders.ts
+    │   │   ├── http/
+    │   │   │   └── work-orders.http.ts
+    │   │   ├── stores/
+    │   │   │   ├── work-orders.store.ts
+    │   │   │   └── work-orders.store.test.ts
+    │   │   └── composables/
+    │   │       └── use-work-orders.ts
     │   └── model/
-    │       └── src/
-    │           ├── index.ts
-    │           └── lib/
-    │               └── work-order.ts
+    │       ├── index.ts
+    │       ├── screens.ts
+    │       ├── work-order.ts
+    │       └── work-order.test.ts
     ├── fleet/
     │   ├── api/
-    │   │   └── src/
-    │   │       └── index.ts
+    │   │   └── index.ts
     │   └── data-access/
-    │       └── src/
-    │           └── lib/
-    │               ├── vehicle-summary.store.ts
-    │               └── use-vehicle-summaries.ts
+    │       ├── stores/
+    │       │   └── vehicle-summary.store.ts
+    │       └── composables/
+    │           └── use-vehicle-summaries.ts
     ├── identity/
     │   └── api/
     └── shared/
-        ├── ui-design-system/
-        ├── ui-layout/
+        ├── design-system/
         ├── util-http/
-        └── util-date/
+        ├── util-date/
+        └── util-pinia/
 ```
+
+一个库就是一个根目录下带有 `index.ts` 的文件夹；没有 `project.json`，也没有 `src/lib/`。每个领域中的 `data-access` 库都由相同的四部分组成：`stores/` 放 Pinia store，`composables/` 放 facade 和 provider，`http/` 放 HTTP 服务，`__mocks__/` 放 fixture，用来替代尚不存在的 API。它的 `index.ts` 导出 facade 和 provider，从不导出 store。
 
 ### 13.1. 对应关系
 
 | Angular | Vue / Nuxt |
 |---|---|
-| `feature` 组件 | `feature-*` 中的单文件组件；`apps/<app>/app/pages/` 中的页面只负责渲染它 |
+| 带有 `project.json` 和标签的 Nx 库 | `libs/<domain>/` 下的一个文件夹，在 `sheriff.config.ts` 中按路径打标签 |
+| `@nx/enforce-module-boundaries` | ESLint 中的 `@softarc/sheriff/dependency-rule` 和 `deep-import` |
+| `feature` 组件 | `feature-*` 中的单文件组件，由 shell 渲染 |
 | `ui` 组件 | 使用 `defineProps` 和 `defineEmits` 的组件，样式在 `<style scoped>` 中 |
-| `shell` 路由 | 文件路由保留在应用中；shell 库导出布局和路由中间件，应用只负责重新导出它们 |
-| 路由上的 `provideWorkOrders()` | 在 shell 布局中调用 `provideWorkOrders()` |
+| `shell` 路由 | 应用中每个领域一个页面；shell 组件选择界面并调用 provider |
+| 路由上的 `provideWorkOrders()` | 在 shell 组件中调用 `provideWorkOrders()` |
 | NgRx Store / Signal Store | Pinia（setup store） |
 | Selector | store 内部的 `computed` |
 | Effect | store 中的异步 action；服务端渲染期间用 `useAsyncData` 加载 |
 | effect 中的 `switchMap` | store action 中的 `AbortController` |
+| Meta-reducer | Pinia 插件：`$reset`、持久化、撤销、自动保存 |
 | Facade 服务 | 一个 composable：`useWorkOrders()` |
 | 带 `HttpClient` 的 `@Service()` | 使用 `$fetch.create` 和 `useRuntimeConfig()` 的 composable `useWorkOrdersHttp()` |
-| `provideStoreDevtools` | 带 Pinia 标签页的 Vue DevTools |
+| `provideStoreDevtools` | 带 Pinia 标签页的 Nuxt DevTools |
 
 Pinia 没有 action 和 reducer 的划分。这去掉了 NgRx 的事件日志和时间旅行调试，同时也去掉了大部分繁琐的样板。对架构来说，这没有任何改变：store 是 `data-access` 私有的，composable 是入口。
 
-### 13.2. 为库关闭自动导入
+### 13.2. 一个应用、文件夹和 Sheriff
 
-Nuxt 会自动导入组件和 composable。这在小应用中很方便，对边界来说却是致命的：**从未写出的导入无法被 lint 检查。** 如果 billing 中的功能可以在没有 `import` 语句的情况下使用 `useWorkOrders()`，lint 规则就永远看不到这次越界。
+每个库都有一个路径别名。Nuxt 从 `nuxt.config.ts` 读取别名；Sheriff 从根目录 `tsconfig.json` 的 `paths` 读取同样的别名，以判断一个导入落在哪个库中，所以这两份列表必须一致。
 
-Fleetline 的 Nuxt 应用中的规则：
+Nuxt 会自动导入组件和 composable。这在小应用中很方便，对边界来说却是致命的：**从未写出的导入无法被 lint 检查。** 如果 billing 中的功能可以在没有 `import` 语句的情况下使用 `useWorkOrders()`，lint 规则就永远看不到这次越界。所以应用之外的一切都关闭自动导入：
 
-- 库通过路径别名以显式的 `import` 语句导入，绝不注册为自动导入目录；
+- 库通过别名以显式的 `import` 语句导入，绝不注册为自动导入目录；
 - 领域不是 Nuxt layer，因为 layer 会把它们的组件和 composable 自动导入到应用中；
-- 应用只在自己的 `pages/` 和 `layouts/` 中保留对 Vue 和 Nuxt API 的自动导入，库代码从 `#imports` 导入 Nuxt 函数；
-- 页面在 `definePageMeta` 中按名称引用的布局和中间件，在应用中是从 `feature-shell` 重新导出的单行文件（第 13.5 节），因为 lint 无法检查字符串中的名称。
+- 库代码从 `vue` 导入 Vue，从 `#imports` 导入 Nuxt 函数，从 `#components` 导入 Nuxt 组件，从 `@vueuse/core` 导入 VueUse；
+- 应用只在自己的 `pages/`、`layouts/`、`middleware/` 和 `plugins/` 中保留对 Vue 和 Nuxt API 的自动导入。
 
-`apps/backoffice/nuxt.config.ts`
+`nuxt.config.ts`
 
 ```ts
+import { fileURLToPath } from 'node:url';
+
+const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
 export default defineNuxtConfig({
-  modules: ['@pinia/nuxt'],
+  future: { compatibilityVersion: 5 },
+  modules: ['@pinia/nuxt', '@vueuse/nuxt'],
   components: { dirs: [] },
   imports: { scan: false },
-  css: ['../../libs/shared/ui-design-system/src/styles/tokens.scss'],
+  alias: {
+    '@fleetline/maintenance': at('./libs/maintenance'),
+    '@fleetline/fleet': at('./libs/fleet'),
+    '@fleetline/identity': at('./libs/identity'),
+    '@fleetline/shared': at('./libs/shared'),
+  },
+  css: ['./libs/shared/design-system/styles/tokens.scss'],
   runtimeConfig: { public: { apiUrl: '' } },
 });
+```
+
+`tsconfig.json`
+
+```json
+{
+  "files": [],
+  "compilerOptions": {
+    "paths": {
+      "@fleetline/maintenance/*": ["./libs/maintenance/*"],
+      "@fleetline/fleet/*": ["./libs/fleet/*"],
+      "@fleetline/identity/*": ["./libs/identity/*"],
+      "@fleetline/shared/*": ["./libs/shared/*"]
+    }
+  },
+  "references": [
+    { "path": "./.nuxt/tsconfig.app.json" },
+    { "path": "./.nuxt/tsconfig.server.json" },
+    { "path": "./.nuxt/tsconfig.shared.json" },
+    { "path": "./.nuxt/tsconfig.node.json" }
+  ]
+}
+```
+
+Sheriff 配置就是第 8.4 节中的配置，另加两处。**设计系统**是一个独立的库，即 `shared/design-system`，而不是某个 `ui-*` 库，它有自己的类型 `type:design-system`。它和 Vue 本身一样是基础：shell、feature、ui 和 data-access 都可以使用它，data-access 只从中获取类型。**shell** 也有自己的类型，这样当另一个领域需要整个应用时，`api` 可以重新导出它。
+
+`sheriff.config.ts`
+
+```ts
+import { anyTag, sameTag, type SheriffConfig } from '@softarc/sheriff-core';
+
+export const config: SheriffConfig = {
+  entryFile: 'app/app.vue',
+  ignoreFileExtensions: (defaults) => [...defaults, 'vue'],
+  modules: {
+    'libs/shared/design-system': ['domain:shared', 'type:design-system'],
+    'libs/<domain>/feature-shell': ['domain:<domain>', 'type:shell'],
+    'libs/<domain>/feature-<name>': ['domain:<domain>', 'type:feature'],
+    'libs/<domain>/ui-<name>': ['domain:<domain>', 'type:ui'],
+    'libs/<domain>/util-<name>': ['domain:<domain>', 'type:util'],
+    'libs/<domain>/data-access': ['domain:<domain>', 'type:data-access'],
+    'libs/<domain>/model': ['domain:<domain>', 'type:model'],
+    'libs/<domain>/api': ['domain:<domain>', 'type:api'],
+  },
+  depRules: {
+    root: ['type:shell', 'type:feature', 'type:ui', 'type:data-access', 'type:model', 'type:util', 'type:api', 'type:design-system'],
+    'domain:*': [sameTag, 'domain:shared', 'type:api', 'noTag'],
+    'type:shell': ['type:feature', 'type:ui', 'type:data-access', 'type:model', 'type:util', 'type:api', 'type:design-system'],
+    'type:feature': ['type:ui', 'type:data-access', 'type:model', 'type:util', 'type:api', 'type:design-system'],
+    'type:api': ['type:shell', 'type:feature', 'type:ui', 'type:data-access', 'type:model', 'type:util'],
+    'type:ui': ['type:ui', 'type:model', 'type:util', 'type:design-system'],
+    'type:data-access': ['type:data-access', 'type:model', 'type:util', 'type:design-system'],
+    'type:model': ['type:model', 'type:util'],
+    'type:util': ['type:util'],
+    'type:design-system': ['noTag'],
+    noTag: anyTag,
+  },
+};
+```
+
+`<domain>` 和 `<name>` 是占位符：一条条目就能为所有领域打上标签。`root` 是应用本身，`noTag` 涵盖 Vue、Nuxt 以及其他所有包。
+
+`eslint.config.ts`
+
+```ts
+import pluginVue from 'eslint-plugin-vue';
+import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript';
+import sheriff from '@softarc/eslint-plugin-sheriff';
+
+export default defineConfigWithVueTs(
+  pluginVue.configs['flat/recommended'],
+  vueTsConfigs.recommendedTypeChecked,
+  {
+    files: ['{app,libs}/**/*.{ts,vue}'],
+    plugins: { '@softarc/sheriff': sheriff },
+    rules: {
+      '@softarc/sheriff/dependency-rule': 'error',
+      '@softarc/sheriff/deep-import': 'error',
+    },
+  },
+);
+```
+
+一次越界会让 `pnpm lint` 失败，错误信息会同时指出两边：
+
+```bash
+module /libs/billing/feature-invoices cannot access /libs/maintenance/data-access.
+Tag domain:billing has no clearance for tags domain:maintenance, type:data-access
 ```
 
 ### 13.3. Store
 
 HTTP 服务是一个 composable。它从应用的 `runtimeConfig`，也就是 Nuxt 的 DI 中获取配置，就像 Angular 中的 `WorkOrdersHttp` 通过 `inject()` 获取 `API_BASE_URL` 一样。
 
-`libs/maintenance/data-access/src/lib/work-orders.http.ts`
+`libs/maintenance/data-access/http/work-orders.http.ts`
 
 ```ts
 import { useRuntimeConfig } from '#imports';
@@ -1837,7 +1936,9 @@ export function useWorkOrdersHttp() {
 }
 ```
 
-`libs/maintenance/data-access/src/lib/work-orders.store.ts`
+在端点存在之前，同样的两个函数从 `__mocks__/work-orders.ts` 读取数据。store 察觉不到区别，它上面的任何东西也察觉不到。
+
+`libs/maintenance/data-access/stores/work-orders.store.ts`
 
 ```ts
 import { defineStore } from 'pinia';
@@ -1847,75 +1948,151 @@ import {
   type WorkOrder, type WorkOrderFilter,
 } from '@fleetline/maintenance/model';
 import { toErrorMessage } from '@fleetline/shared/util-http';
-import { useWorkOrdersHttp } from './work-orders.http';
+import { useWorkOrdersHttp } from '../http/work-orders.http';
 
-export const useWorkOrdersStore = defineStore('maintenance/work-orders', () => {
-  const http = useWorkOrdersHttp();
+export const useWorkOrdersStore = defineStore(
+  'maintenance/work-orders',
+  () => {
+    const http = useWorkOrdersHttp();
 
-  const byId = ref<Record<string, WorkOrder>>({});
-  const filter = ref<WorkOrderFilter>({ ...emptyFilter });
-  const error = ref<string | null>(null);
-  let inflight: AbortController | undefined;
+    const byId = ref<Record<string, WorkOrder>>({});
+    const filter = ref<WorkOrderFilter>({ ...emptyFilter });
+    const error = ref<string | null>(null);
+    let inflight: AbortController | undefined;
 
-  const all = computed(() => Object.values(byId.value).sort(byDueDate));
-  const visible = computed(() => all.value.filter((order) => matchesFilter(order, filter.value)));
-  const overdueCount = computed(() => all.value.filter((order) => isOverdue(order, new Date())).length);
+    const all = computed(() => Object.values(byId.value).sort(byDueDate));
+    const visible = computed(() => all.value.filter((order) => matchesFilter(order, filter.value)));
+    const overdueCount = computed(() => all.value.filter((order) => isOverdue(order, new Date())).length);
 
-  async function open(depotId: string) {
-    inflight?.abort();
-    const controller = new AbortController();
-    inflight = controller;
-    filter.value = { ...emptyFilter, depotId };
-    error.value = null;
-    try {
-      const orders = await http.list(depotId, controller.signal);
-      byId.value = Object.fromEntries(orders.map((order) => [order.id, order]));
-    } catch (cause) {
-      if (!controller.signal.aborted) error.value = toErrorMessage(cause);
+    async function open(depotId: string) {
+      inflight?.abort();
+      const controller = new AbortController();
+      inflight = controller;
+      filter.value = { ...emptyFilter, depotId };
+      error.value = null;
+      try {
+        const orders = await http.list(depotId, controller.signal);
+        byId.value = Object.fromEntries(orders.map((order) => [order.id, order]));
+      } catch (cause) {
+        if (!controller.signal.aborted) error.value = toErrorMessage(cause);
+      }
     }
-  }
 
-  function filterBy(change: Partial<Omit<WorkOrderFilter, 'depotId'>>) {
-    filter.value = { ...filter.value, ...change };
-  }
-
-  async function assign(id: string, assigneeId: string) {
-    const order = byId.value[id];
-    if (!order) return;
-    byId.value[id] = { ...order, assigneeId };
-    try {
-      byId.value[id] = await http.assign(id, assigneeId);
-    } catch (cause) {
-      byId.value[id] = order;
-      error.value = toErrorMessage(cause);
+    function filterBy(change: Partial<Omit<WorkOrderFilter, 'depotId'>>) {
+      filter.value = { ...filter.value, ...change };
     }
+
+    async function assign(id: string, assigneeId: string) {
+      const order = byId.value[id];
+      if (!order) return;
+      byId.value[id] = { ...order, assigneeId };
+      try {
+        byId.value[id] = await http.assign(id, assigneeId);
+      } catch (cause) {
+        byId.value[id] = order;
+        error.value = toErrorMessage(cause);
+      }
+    }
+
+    return { byId, filter, error, visible, overdueCount, open, filterBy, assign };
+  },
+  {
+    history: { pick: ['byId'], actions: ['assign'] },
+  },
+);
+```
+
+`open` 在发送新请求之前中止上一个请求：这就是手写的第 9.4 节 `switchMap`。没有这一步，快速切换车场时，较旧的响应可能会覆盖较新的响应。`assign` 不中止任何东西，就像 `mergeMap` 一样，出错时恢复之前保存的工单。错误由 store 捕获并写入 `error`，就像第 9.3 节中的 reducer。
+
+返回 `byId`、`filter` 和 `error`，是为了让 Pinia 把它们序列化到服务端渲染的 payload 中，使浏览器以相同的状态启动。`inflight` 不被返回，所以它是 store 实例私有的。
+
+store 没有定义 `$reset`，也没有定义撤销。两者都来自 Pinia 插件，`defineStore` 的第三个参数用来启用它们：这里每一次 `assign` 都可以撤销。
+
+### 13.4. Pinia 插件
+
+否则每个 store 都要手写的东西，只在 `shared/util-pinia` 中写一次。这些插件扮演 NgRx 中 meta-reducer 的角色：
+
+| 插件 | 选项 | 为 store 提供 |
+|---|---|---|
+| reset | 无，始终启用 | 为 setup store 提供 `$reset()`：回到 store 创建时的状态，持久化的 key 保持不变 |
+| persist | `persist: { key, pick }` | 选中的状态保存在 `localStorage` 中的一个 key 下 |
+| history | `history: { pick, actions, limit }` | `$history`：`undo`、`redo`、`canUndo`、`canRedo`、`commit`、`clear`，在每个列出的 action 之前保存快照 |
+| autosave | `autosave: { actions, delay }` | `$autosave`：`state`（`saved` 或 `saving`）和 `touch()`，在每个列出的 action 之后设置 |
+
+setup store 不会从 Pinia 获得 `$reset`。插件在 store 创建时为初始状态拍一个快照，并在需要时恢复它：
+
+`libs/shared/util-pinia/reset.ts`
+
+```ts
+import { type PiniaPluginContext } from 'pinia';
+import { snapshot } from './snapshot';
+
+export function resetPlugin({ store, options }: PiniaPluginContext) {
+  const persisted = new Set(options.persist?.pick ?? []);
+  const keys = Object.keys(store.$state).filter((key) => !persisted.has(key));
+  const initial = snapshot(store.$state, keys);
+  store.$reset = () => {
+    store.$patch((state: Record<string, unknown>) => Object.assign(state, structuredClone(initial)));
+    store.$history.clear();
+  };
+}
+```
+
+`snapshot` 用 `toRaw` 和 `structuredClone` 从响应式状态中复制选中的 key。选项的类型只定义一次，方法是扩展 Pinia 自己的接口：
+
+`libs/shared/util-pinia/types.ts`
+
+```ts
+import type { StoreAutosave, StoreHistory } from './state';
+
+export interface PersistOptions { key: string; pick: string[] }
+export interface HistoryOptions { pick: string[]; actions?: string[]; limit?: number }
+export interface AutosaveOptions { actions: string[]; delay?: number }
+
+declare module 'pinia' {
+  export interface DefineStoreOptionsBase<S, Store> {
+    persist?: PersistOptions;
+    history?: HistoryOptions;
+    autosave?: AutosaveOptions;
   }
 
-  function $reset() {
-    inflight?.abort();
-    byId.value = {};
-    filter.value = { ...emptyFilter };
-    error.value = null;
+  export interface PiniaCustomProperties {
+    $history: StoreHistory;
+    $autosave: StoreAutosave;
   }
+}
+```
 
-  return { byId, filter, error, visible, overdueCount, open, filterBy, assign, $reset };
+应用在 `@pinia/nuxt` 创建 Pinia 之后注册一次这些插件：
+
+`app/plugins/pinia-plugins.ts`
+
+```ts
+import { PINIA_PLUGINS } from '@fleetline/shared/util-pinia';
+
+export default defineNuxtPlugin({
+  name: 'fleetline:pinia-plugins',
+  dependsOn: ['pinia'],
+  setup(nuxtApp) {
+    for (const plugin of PINIA_PLUGINS) nuxtApp.$pinia.use(plugin);
+  },
 });
 ```
 
-`open` 在发送新请求之前中止上一个请求：这就是手写的第 9.4 节 `switchMap`。没有这一步，快速切换车场时，较旧的响应可能会覆盖较新的响应。`assign` 不中止任何东西，就像 `mergeMap` 一样，出错时恢复之前记住的工单。错误由 store 捕获并写入 `error`，就像第 9.3 节中的 reducer。
+facade 把插件添加的东西以普通值的形式暴露出来（`canUndo`、`undo`、`saving`），从不暴露 `$history` 或 `$autosave` 对象，所以 feature 不知道插件的存在。
 
-返回 `byId`、`filter` 和 `error`，是为了让 Pinia 把它们序列化到服务端渲染的 payload 中，使浏览器以相同的状态启动。`inflight` 不被返回，所以它是 store 实例私有的。setup store 不会自动获得 `$reset`，所以要自己定义。
+### 13.5. Facade composable 和 store 的作用域
 
-### 13.4. Facade composable 和 store 的作用域
+一个 store 的 facade 和 provider 放在 `composables/` 中的同一个文件里：
 
-`libs/maintenance/data-access/src/lib/use-work-orders.ts`
+`libs/maintenance/data-access/composables/use-work-orders.ts`
 
 ```ts
 import { useAsyncData } from '#imports';
 import { storeToRefs } from 'pinia';
-import { toValue, type MaybeRefOrGetter } from 'vue';
+import { computed, onUnmounted, toValue, type MaybeRefOrGetter } from 'vue';
 import type { WorkOrder } from '@fleetline/maintenance/model';
-import { useWorkOrdersStore } from './work-orders.store';
+import { useWorkOrdersStore } from '../stores/work-orders.store';
 
 export async function useWorkOrders(depotId: MaybeRefOrGetter<string>) {
   const store = useWorkOrdersStore();
@@ -1932,21 +2109,12 @@ export async function useWorkOrders(depotId: MaybeRefOrGetter<string>) {
     filter,
     error,
     loading: pending,
+    canUndo: computed(() => store.$history.canUndo),
+    undo: () => store.$history.undo(),
     filterBy: store.filterBy,
     assign: (order: WorkOrder, assigneeId: string) => store.assign(order.id, assigneeId),
   };
 }
-```
-
-key 是 `depotId` 的函数，所以切换车场时会重新获取数据。在服务器上，`useAsyncData` 会等待数据；在浏览器中，页面从 payload 进行水合，不会发出第二次请求。
-
-Pinia 在每个应用中保存一个 store，在服务器上则每个请求一个。如果不多做一步，离开领域后 maintenance 的状态仍会留在内存中。`provideWorkOrders()` 提供与 Angular 中路由级 provider 相同的作用域：
-
-`libs/maintenance/data-access/src/lib/work-orders.providers.ts`
-
-```ts
-import { onUnmounted } from 'vue';
-import { useWorkOrdersStore } from './work-orders.store';
 
 export function provideWorkOrders() {
   const store = useWorkOrdersStore();
@@ -1954,31 +2122,37 @@ export function provideWorkOrders() {
 }
 ```
 
-`onUnmounted` 不会在服务器上运行，所以状态会在水合之前进入 payload，而在浏览器中，当调度员离开 maintenance 时状态就会消失。
+key 是 `depotId` 的函数，所以切换车场时会重新获取数据。在服务器上，`useAsyncData` 会等待数据；在浏览器中，页面从 payload 进行水合，不会发出第二次请求。
 
-`libs/maintenance/data-access/src/index.ts`
+Pinia 在每个应用中保存一个 store，在服务器上则每个请求一个。如果不多做一步，离开领域后 maintenance 的状态仍会留在内存中。`provideWorkOrders()` 提供与 Angular 中路由级 provider 相同的作用域：shell 调用它，所以只要领域还在屏幕上，store 就一直存在。`onUnmounted` 不会在服务器上运行，所以状态会在水合之前进入 payload，而在浏览器中，当调度员离开 maintenance 时状态就会消失。
+
+`libs/maintenance/data-access/index.ts`
 
 ```ts
-export { provideWorkOrders } from './lib/work-orders.providers';
-export { useWorkOrders } from './lib/use-work-orders';
+export * from './__mocks__/work-orders';
+export { provideWorkOrders, useWorkOrders } from './composables/use-work-orders';
 ```
+
+导出 fixture 是为了让测试和设计原型的界面可以使用它们。store 则完全不导出。
 
 更喜欢像 React 那样划分服务端状态和客户端状态的团队，可以使用 **Pinia Colada**，它是 Pinia 的官方查询层：相当于 TanStack Query，提供 key、缓存和乐观 mutation。facade 和 feature 都不需要修改。
 
-### 13.5. feature、ui、shell 和页面
+### 13.6. feature、ui、shell 和页面
 
-`libs/maintenance/feature-work-orders/src/lib/WorkOrdersPage.vue`
+一个 feature 就是一个界面。它从 props 或 facade 获取上下文，不向 shell 发出任何事件：
+
+`libs/maintenance/feature-work-orders/WorkOrdersScreen.vue`
 
 ```vue
 <script setup lang="ts">
 import { useWorkOrders } from '@fleetline/maintenance/data-access';
 import { StatusFilter, WorkOrderCard } from '@fleetline/maintenance/ui-work-order-card';
 import { useVehicleSummaries } from '@fleetline/fleet/api';
-import { EmptyState, Spinner } from '@fleetline/shared/ui-design-system';
+import { EmptyState, Spinner, UndoButton } from '@fleetline/shared/design-system';
 
 const { depotId } = defineProps<{ depotId: string }>();
 
-const { visible, overdueCount, filter, loading, filterBy, assign } = await useWorkOrders(() => depotId);
+const { visible, overdueCount, filter, loading, canUndo, undo, filterBy, assign } = await useWorkOrders(() => depotId);
 const vehicles = useVehicleSummaries(() => visible.value.map((order) => order.vehicleId));
 </script>
 
@@ -1990,6 +2164,7 @@ const vehicles = useVehicleSummaries(() => visible.value.map((order) => order.ve
     @update:status="(status) => filterBy({ status })"
     @update:query="(query) => filterBy({ query })"
   />
+  <UndoButton :disabled="!canUndo" @click="undo" />
   <Spinner v-if="loading" />
   <template v-else>
     <WorkOrderCard
@@ -2004,15 +2179,17 @@ const vehicles = useVehicleSummaries(() => visible.value.map((order) => order.ve
 </template>
 ```
 
-Vue 3.5 在解构之后仍保留 props 的响应性，所以 `() => depotId` 会跟踪路由的变化。
+Vue 3.5 在解构之后仍保留 props 的响应性，所以 `() => depotId` 会跟踪路由的变化。`vue/no-setup-props-reactivity-loss` 规则会找出只读取一次 prop 的地方。
 
-`libs/maintenance/ui-work-order-card/src/lib/WorkOrderCard.vue`
+feature 文件夹包含界面以及只有它使用的部件（`WorkOrdersToolbar.vue`、`WorkOrdersEmpty.vue`），每个部件都小到可以一口气读完。第二个 feature 也需要的部件，就移到一个 `ui-*` 库中。
+
+`libs/maintenance/ui-work-order-card/WorkOrderCard.vue`
 
 ```vue
 <script setup lang="ts">
 import { computed } from 'vue';
 import { isOverdue, type WorkOrder } from '@fleetline/maintenance/model';
-import { Badge, MechanicPicker } from '@fleetline/shared/ui-design-system';
+import { Badge, MechanicPicker } from '@fleetline/shared/design-system';
 import { formatRelative } from '@fleetline/shared/util-date';
 
 const { workOrder, vehicleLabel } = defineProps<{ workOrder: WorkOrder; vehicleLabel: string }>();
@@ -2058,26 +2235,54 @@ const overdue = computed(() => isOverdue(workOrder, new Date()));
 </style>
 ```
 
-shell 导出一个调用 `provideWorkOrders()` 的布局，以及一个带权限条件的中间件：
+领域在 `model/screens.ts` 中只列出一次它的界面：id、标签、图标和分组。导航、命令面板和页面校验都读取这份列表。shell 把每个 id 映射到一个懒加载的视图，所以界面的代码只在打开时才下载：
 
-`libs/maintenance/feature-shell/src/lib/MaintenanceLayout.vue`
+`libs/maintenance/feature-shell/maintenance-views.ts`
+
+```ts
+import { defineAsyncComponent } from 'vue';
+
+export const maintenanceViews = {
+  'work-orders': defineAsyncComponent(() =>
+    import('@fleetline/maintenance/feature-work-orders').then((m) => m.WorkOrdersScreen),
+  ),
+  'planning-board': defineAsyncComponent(() =>
+    import('@fleetline/maintenance/feature-planning-board').then((m) => m.PlanningBoardScreen),
+  ),
+};
+```
+
+shell 是一个组件。它调用 provider，绘制领域的框架，并渲染当前界面：
+
+`libs/maintenance/feature-shell/MaintenanceShell.vue`
 
 ```vue
 <script setup lang="ts">
 import { provideWorkOrders } from '@fleetline/maintenance/data-access';
-import { AppLayout } from '@fleetline/shared/ui-layout';
+import { SCREENS, type Screen } from '@fleetline/maintenance/model';
+import { AppLayout, SideNav } from '@fleetline/shared/design-system';
+import { maintenanceViews } from './maintenance-views';
+
+const { depotId, screen } = defineProps<{ depotId: string; screen: Screen }>();
 
 provideWorkOrders();
 </script>
 
 <template>
   <AppLayout>
-    <slot />
+    <template #nav>
+      <SideNav :items="SCREENS" :current="screen" :base="`/maintenance/${depotId}`" />
+    </template>
+    <Suspense>
+      <component :is="maintenanceViews[screen]" :depot-id="depotId" />
+    </Suspense>
   </AppLayout>
 </template>
 ```
 
-`libs/maintenance/feature-shell/src/lib/require-maintenance-read.ts`
+shell 还导出带权限检查的路由中间件：
+
+`libs/maintenance/feature-shell/require-maintenance-read.ts`
 
 ```ts
 import { abortNavigation, defineNuxtRouteMiddleware } from '#imports';
@@ -2088,55 +2293,59 @@ export const requireMaintenanceRead = defineNuxtRouteMiddleware(() => {
 });
 ```
 
-应用只负责重新导出它们，这样 lint 就能看到对 `feature-shell` 的导入：
+页面通过字符串中的名称引用中间件，而 lint 无法检查字符串。所以应用中保留一个单行的重新导出，这样 lint 就能看到对 `feature-shell` 的导入：
 
-`apps/backoffice/app/layouts/maintenance.vue`
-
-```vue
-<script setup lang="ts">
-import { MaintenanceLayout } from '@fleetline/maintenance/feature-shell';
-</script>
-
-<template>
-  <MaintenanceLayout>
-    <slot />
-  </MaintenanceLayout>
-</template>
-```
-
-`apps/backoffice/app/middleware/maintenance-read.ts`
+`app/middleware/maintenance-read.ts`
 
 ```ts
 export { requireMaintenanceRead as default } from '@fleetline/maintenance/feature-shell';
 ```
 
-`apps/backoffice/app/pages/maintenance/depots/[depotId]/work-orders.vue`
+应用为每个领域提供一个页面。它读取路由，根据注册表校验界面，并渲染 shell：
+
+`app/pages/maintenance/[depotId]/[[screen]].vue`
 
 ```vue
 <script setup lang="ts">
 import { computed } from 'vue';
-import { definePageMeta, useRoute } from '#imports';
-import { WorkOrdersPage } from '@fleetline/maintenance/feature-work-orders';
+import { MaintenanceShell } from '@fleetline/maintenance/feature-shell';
+import { DEFAULT_SCREEN, isScreen, screenLabel, type Screen } from '@fleetline/maintenance/model';
 
-definePageMeta({ layout: 'maintenance', middleware: ['maintenance-read'] });
+definePageMeta({
+  middleware: ['maintenance-read'],
+  validate: (route) => isScreen(route.params.screen || DEFAULT_SCREEN),
+});
 
 const route = useRoute();
 const depotId = computed(() => String(route.params.depotId));
+const screen = computed(() => (route.params.screen || DEFAULT_SCREEN) as Screen);
+useHead({ title: () => screenLabel(screen.value) });
 </script>
 
 <template>
-  <WorkOrdersPage :depot-id="depotId" />
+  <MaintenanceShell :depot-id="depotId" :screen="screen" />
 </template>
+```
+
+应用的布局保持精简：它们加载设计系统的样式表和主题，并渲染一个 `<slot />`。`app/` 中没有任何东西知道 store。
+
+另一个需要整个 maintenance 应用的领域，例如嵌入它的仪表盘，从 `api` 以懒加载函数的形式获取它，所以代码只在显示时才下载：
+
+`libs/maintenance/api/index.ts`
+
+```ts
+export const loadMaintenanceShell = () =>
+  import('@fleetline/maintenance/feature-shell').then((m) => m.MaintenanceShell);
 ```
 
 在 Vue 中，`fleet/api` 中的 `useVehicleSummaries` 是一个带有 `ensureLoaded` action（与第 12.8 节相同）的小型 Pinia store，加上一个调用它的 composable：
 
-`libs/fleet/data-access/src/lib/use-vehicle-summaries.ts`
+`libs/fleet/data-access/composables/use-vehicle-summaries.ts`
 
 ```ts
 import { storeToRefs } from 'pinia';
 import { toValue, watch, type MaybeRefOrGetter } from 'vue';
-import { useVehicleSummaryStore } from './vehicle-summary.store';
+import { useVehicleSummaryStore } from '../stores/vehicle-summary.store';
 
 export function useVehicleSummaries(ids: MaybeRefOrGetter<readonly string[]>) {
   const store = useVehicleSummaryStore();
@@ -2145,13 +2354,17 @@ export function useVehicleSummaries(ids: MaybeRefOrGetter<readonly string[]>) {
 }
 ```
 
-### 13.6. Nuxt 特有的陷阱
+### 13.7. Nuxt 特有的陷阱
 
-- **对 `.vue` 文件执行 lint** 需要在 ESLint 配置中使用 `vue-eslint-parser`，否则边界规则会悄无声息地跳过所有组件。第 8.2 节中的 `files` 模式正是因此包含了 `**/*.vue`。
+- **Sheriff 不跟踪 `.vue` 导入。** TypeScript 无法解析 `.vue` 文件，所以 `ignoreFileExtensions` 跳过它们。只有当 `.vue` 文件只在自己的库内部被导入时，这才是安全的；跨库的每个导入都经过 `index.ts`，而 Sheriff 会检查它。
+- **两份别名列表。** `nuxt.config.ts` 中的 `alias` 和 `tsconfig.json` 中的 `paths` 必须指向相同的文件夹。只存在于 Nuxt 中的别名可以构建，但 Sheriff 看不到它指向哪个库。
+- **对 `.vue` 文件执行 lint** 需要 `vue-eslint-parser`，`@vue/eslint-config-typescript` 会配置好它；没有它，边界规则会悄无声息地跳过所有组件。
 - **每个请求一个 store。** 使用 `@pinia/nuxt` 的 Pinia 已经在服务器上为每个请求创建一个 store。绝不要在库中用模块级的 `ref` 保存状态：在服务器上，它会在用户之间共享。
 - **`useAsyncData` 属于 facade**，而不是 store。这样 store 仍然可以在测试和仅客户端的代码中使用。
-- **`<script setup>` 顶层的 `await`** 需要组件外层有 `<Suspense>`。Nuxt 的页面已经有它；在其他地方渲染的 feature 组件需要用它包裹起来。
-- **样式只用 `scoped`。** 库中不带 `scoped` 的 `<style>` 块会进入整个应用的全局 CSS。
+- **仅限浏览器的插件。** `persist` 读取 `localStorage`，所以在服务器上不起作用；持久化的状态在水合之后才出现。只在浏览器中渲染的应用（`ssr: false`）没有这个间隙。
+- **`<script setup>` 顶层的 `await`** 需要组件外层有 `<Suspense>`。Nuxt 的页面已经有它；shell 中通过 `<component :is>` 渲染的界面已用它包裹。
+- **默认使用 `scoped` 样式。** 库中不带 `scoped` 的 `<style>` 块会进入整个应用的全局 CSS。唯一的例外是 shell：一个领域所有界面共用的类可以放在那里，不加 `scoped`，并以领域名作为前缀。
+- **TypeScript 6，而不是 7。** `vue-tsc` 需要 TypeScript 的 JavaScript API，而原生的 TypeScript 7 还没有提供它。
 
 ## 14. 并排对照
 
@@ -2162,21 +2375,21 @@ export function useVehicleSummaries(ids: MaybeRefOrGetter<readonly string[]>) {
 | 库 | Angular | React / Next.js | Vue / Nuxt |
 |---|---|---|---|
 | `model` | `work-order.ts` | 同一个文件 | 同一个文件 |
-| `data-access` 状态 | `createFeature` + `createEntityAdapter` | TanStack Query（服务端）+ Zustand（客户端） | Pinia setup store |
+| `data-access` 状态 | `createFeature` + `createEntityAdapter` | TanStack Query（服务端）+ Zustand（客户端） | Pinia setup store + Pinia 插件 |
 | `data-access` effect | 函数式 `createEffect` | `queryFn` 和 `useMutation` | 异步 store action + `useAsyncData` |
 | 并发 | `switchMap` / `mergeMap` | 查询 key + `signal` | `AbortController` |
 | HTTP 服务 | `@Service()` + `HttpClient` | 基于 `createApiClient` 的模块 | 使用 `$fetch.create` 的 composable |
 | `data-access` facade | `WorkOrdersFacade`（signal） | `useWorkOrders()`（值） | `useWorkOrders()`（ref） |
-| 状态作用域 | 路由上的 `provideWorkOrders()` | shell 布局中的 `<WorkOrdersProvider>` | shell 布局中的 `provideWorkOrders()` |
+| 状态作用域 | 路由上的 `provideWorkOrders()` | shell 布局中的 `<WorkOrdersProvider>` | shell 组件中的 `provideWorkOrders()` |
 | `ui` | `input()` / `output()` | props / 回调 | `defineProps` / `defineEmits` |
 | `ui` 样式 | `styleUrl`，模拟封装 | CSS Modules | `<style scoped>` |
 | `feature` | 独立组件，默认 `OnPush` | 服务端容器 + 客户端组件 | 单文件组件 |
-| `shell` | 带有 `providers` 和 `canActivate` 的 `Routes` | 带 provider 的服务端布局 | 布局 + 路由中间件 |
-| 应用路由 | `loadChildren` | `page.tsx` | `pages/*.vue` |
+| `shell` | 带有 `providers` 和 `canActivate` 的 `Routes` | 带 provider 的服务端布局 | 带懒加载界面的 shell 组件 + 路由中间件 |
+| 应用路由 | `loadChildren` | `page.tsx` | 每个领域一个 `pages/<domain>/…/[[screen]].vue` |
 | 测试中的 facade 替身 | `TestBed` 中的 provider | 对模块使用 `vi.mock` | 对模块使用 `vi.mock` |
-| 边界 | `@nx/enforce-module-boundaries` | 同一条规则 | 同一条规则，配合 `vue-eslint-parser` |
+| 边界 | `@nx/enforce-module-boundaries` | 同一条规则 | 使用相同标签的 Sheriff，配合 `vue-eslint-parser` |
 
-在三者中保持完全一致的有：每个文件所在的文件夹、标签、lint 规则、`model` 库、facade 的成员（React 中没有 `open()`，因为查询会自行打开）、组件样式，以及 `model` 库的测试。在 Fleetline 各个应用之间切换的开发者，需要重新学习的只有框架本身。
+在三者中保持完全一致的有：每个文件所属的领域和库、标签和导入规则、`model` 库、facade 的成员（React 中没有 `open()`，因为查询会自行打开）、组件样式，以及 `model` 库的测试。在 Fleetline 各个应用之间切换的开发者，需要重新学习的只有框架本身。
 
 ## 15. 按库类型测试
 
