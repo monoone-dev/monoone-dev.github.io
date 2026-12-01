@@ -1,6 +1,6 @@
 Ce guide décrit comment nous structurons les gros front-ends : un workspace, de nombreuses applications, de nombreuses équipes, et une règle pour chaque fichier. Nous le construisons avec **Nx** et **Angular**, nous gardons l'état partagé dans **NgRx**, et nous plaçons une **facade optionnelle** devant le store. Ensuite, nous montrons la même architecture, règle par règle, en **React avec Next.js** et en **Vue avec Nuxt**.
 
-Les exemples sont écrits pour **Angular 22** avec NgRx 22, **React 19** avec Next.js 16, **TanStack Query** et **Zustand**, et **Vue 3.5** avec Nuxt 4 et **Pinia 3**.
+Les exemples sont écrits pour **Angular 22** avec NgRx 22, **React 19** avec Next.js 16, **TanStack Query** et **Zustand**, et **Vue 3.5** avec Nuxt 4.7 et **Pinia 4**.
 
 Cette architecture n'est pas la nôtre. Son cœur a été élaboré et publié par **Manfred Steyer**, formateur et consultant Angular, Google Developer Expert pour Angular et la personne derrière [ANGULARarchitects](https://www.angulararchitects.io/). Son idée : découper un front-end **verticalement par domaine** et **horizontalement par type de bibliothèque**, ne laisser les domaines communiquer qu'à travers une API explicite, et confier ces frontières à un outil, pas à un wiki. La section 2 dit précisément ce qui vient de lui, ce qui vient de Nx et ce que nous avons ajouté.
 
@@ -1692,135 +1692,234 @@ export { VehicleBadge } from '@fleetline/fleet/ui-vehicle-badge';
 
 ## 13. Vue et Nuxt
 
-Vue se transpose encore plus directement, car les setup stores Pinia ressemblent beaucoup à un NgRx Signal Store, et les composables sont la forme naturelle d'une facade. Nx construit les projets Vue et Nuxt avec `@nx/vue` et `@nx/nuxt`.
+Vue se transpose encore plus directement, car les setup stores Pinia ressemblent beaucoup à un NgRx Signal Store, et les composables sont la forme naturelle d'une facade.
 
-Le même workspace avec une application Nuxt et tous les fichiers de ce cas d'usage :
+Cette section montre le montage que nous utilisons dans notre propre workspace Nuxt : **une seule application Nuxt**, les bibliothèques comme simples dossiers sous `libs/`, des alias de chemin au lieu de packages, et **Sheriff** (section 8.4) au lieu de Nx pour les frontières. Les tags et les règles sont ceux de la section 8 ; seul l'outil qui les vérifie change. Quand Fleetline aura une deuxième application Nuxt, les mêmes dossiers passeront tels quels dans un workspace Nx avec `@nx/vue` et `@nx/nuxt`, et `@nx/enforce-module-boundaries` prendra le relais de Sheriff.
+
+Les exemples sont écrits pour **Vue 3.5**, **Nuxt 4.7** avec `compatibilityVersion: 5`, **Pinia 4**, **VueUse 15** et **TypeScript 6**.
+
+L'application `backoffice` sur Nuxt, et tous les fichiers de ce cas d'usage :
 
 ```tree
-fleetline/
-├── nx.json
+backoffice/
 ├── package.json
-├── tsconfig.base.json
-├── eslint.config.mjs
-├── apps/
-│   └── backoffice/
-│       ├── project.json
-│       ├── nuxt.config.ts
-│       ├── tsconfig.json
-│       ├── public/
-│       └── app/
-│           ├── app.vue
-│           ├── layouts/
-│           │   ├── default.vue
-│           │   └── maintenance.vue
-│           ├── middleware/
-│           │   └── maintenance-read.ts
-│           └── pages/
-│               ├── index.vue
-│               └── maintenance/
-│                   └── depots/
-│                       └── [depotId]/
-│                           └── work-orders.vue
+├── nuxt.config.ts
+├── tsconfig.json
+├── sheriff.config.ts
+├── eslint.config.ts
+├── app/
+│   ├── app.vue
+│   ├── layouts/
+│   │   └── default.vue
+│   ├── middleware/
+│   │   └── maintenance-read.ts
+│   ├── plugins/
+│   │   └── pinia-plugins.ts
+│   └── pages/
+│       ├── index.vue
+│       └── maintenance/
+│           └── [depotId]/
+│               └── [[screen]].vue
 └── libs/
     ├── maintenance/
+    │   ├── api/
+    │   │   └── index.ts
     │   ├── feature-shell/
-    │   │   └── src/
-    │   │       ├── index.ts
-    │   │       └── lib/
-    │   │           ├── MaintenanceLayout.vue
-    │   │           └── require-maintenance-read.ts
+    │   │   ├── index.ts
+    │   │   ├── MaintenanceShell.vue
+    │   │   ├── maintenance-views.ts
+    │   │   └── require-maintenance-read.ts
     │   ├── feature-work-orders/
-    │   │   └── src/
-    │   │       ├── index.ts
-    │   │       └── lib/
-    │   │           ├── WorkOrdersPage.vue
-    │   │           └── WorkOrdersPage.spec.ts
+    │   │   ├── index.ts
+    │   │   ├── WorkOrdersScreen.vue
+    │   │   └── WorkOrdersScreen.test.ts
     │   ├── ui-work-order-card/
-    │   │   └── src/
-    │   │       ├── index.ts
-    │   │       └── lib/
-    │   │           ├── WorkOrderCard.vue
-    │   │           └── StatusFilter.vue
+    │   │   ├── index.ts
+    │   │   ├── WorkOrderCard.vue
+    │   │   └── StatusFilter.vue
     │   ├── data-access/
-    │   │   ├── project.json
-    │   │   ├── tsconfig.json
-    │   │   └── src/
-    │   │       ├── index.ts
-    │   │       └── lib/
-    │   │           ├── work-orders.http.ts
-    │   │           ├── work-orders.store.ts
-    │   │           ├── work-orders.store.spec.ts
-    │   │           ├── work-orders.providers.ts
-    │   │           └── use-work-orders.ts
+    │   │   ├── index.ts
+    │   │   ├── __mocks__/
+    │   │   │   └── work-orders.ts
+    │   │   ├── http/
+    │   │   │   └── work-orders.http.ts
+    │   │   ├── stores/
+    │   │   │   ├── work-orders.store.ts
+    │   │   │   └── work-orders.store.test.ts
+    │   │   └── composables/
+    │   │       └── use-work-orders.ts
     │   └── model/
-    │       └── src/
-    │           ├── index.ts
-    │           └── lib/
-    │               └── work-order.ts
+    │       ├── index.ts
+    │       ├── screens.ts
+    │       ├── work-order.ts
+    │       └── work-order.test.ts
     ├── fleet/
     │   ├── api/
-    │   │   └── src/
-    │   │       └── index.ts
+    │   │   └── index.ts
     │   └── data-access/
-    │       └── src/
-    │           └── lib/
-    │               ├── vehicle-summary.store.ts
-    │               └── use-vehicle-summaries.ts
+    │       ├── stores/
+    │       │   └── vehicle-summary.store.ts
+    │       └── composables/
+    │           └── use-vehicle-summaries.ts
     ├── identity/
     │   └── api/
     └── shared/
-        ├── ui-design-system/
-        ├── ui-layout/
+        ├── design-system/
         ├── util-http/
-        └── util-date/
+        ├── util-date/
+        └── util-pinia/
 ```
+
+Une bibliothèque est un dossier avec un `index.ts` à sa racine ; il n'y a ni `project.json` ni `src/lib/`. Une bibliothèque `data-access` a les mêmes quatre parties dans chaque domaine : `stores/` avec les stores Pinia, `composables/` avec les facades et les providers, `http/` avec les services HTTP, et `__mocks__/` avec des fixtures qui remplacent une API qui n'existe pas encore. Son `index.ts` exporte les facades et les providers, jamais un store.
 
 ### 13.1. Les correspondances
 
 | Angular | Vue / Nuxt |
 |---|---|
-| Composant `feature` | Un single-file component dans `feature-*` ; la page dans `apps/<app>/app/pages/` se contente de l'afficher |
+| Bibliothèque Nx avec `project.json` et tags | Un dossier sous `libs/<domain>/`, tagué par son chemin dans `sheriff.config.ts` |
+| `@nx/enforce-module-boundaries` | `@softarc/sheriff/dependency-rule` et `deep-import` dans ESLint |
+| Composant `feature` | Un single-file component dans `feature-*`, affiché par le shell |
 | Composant `ui` | Un composant avec `defineProps` et `defineEmits`, styles dans `<style scoped>` |
-| Routes du `shell` | Les routes fichiers restent dans l'application ; la bibliothèque shell exporte le layout et le route middleware, et l'application se contente de les réexporter |
-| `provideWorkOrders()` sur une route | `provideWorkOrders()` appelé dans le layout du shell |
+| Routes du `shell` | Une page par domaine dans l'app ; le composant shell choisit l'écran et appelle les providers |
+| `provideWorkOrders()` sur une route | `provideWorkOrders()` appelé dans le composant shell |
 | NgRx Store / Signal Store | Pinia (setup store) |
 | Selectors | `computed` dans le store |
 | Effects | Actions asynchrones dans le store ; `useAsyncData` pour le chargement pendant le rendu serveur |
 | `switchMap` dans un effect | `AbortController` dans une action du store |
+| Meta-reducers | Plugins Pinia : `$reset`, persistance, annulation, sauvegarde automatique |
 | Service facade | Un composable : `useWorkOrders()` |
 | `@Service()` avec `HttpClient` | Le composable `useWorkOrdersHttp()` avec `$fetch.create` et `useRuntimeConfig()` |
-| `provideStoreDevtools` | Vue DevTools avec l'onglet Pinia |
+| `provideStoreDevtools` | Nuxt DevTools avec l'onglet Pinia |
 
 Pinia ne sépare pas actions et reducers. Cela supprime le journal d'événements et le time-travel debugging de NgRx, mais aussi l'essentiel du cérémonial. Pour l'architecture, cela ne change rien : le store est privé à `data-access`, et le composable est la porte.
 
-### 13.2. Désactiver les auto-imports pour les bibliothèques
+### 13.2. Une application, des dossiers et Sheriff
 
-Nuxt importe automatiquement les composants et les composables. C'est pratique dans une petite app et fatal pour les frontières : **un import qui n'est jamais écrit ne peut pas être linté.** Si une feature de billing peut utiliser `useWorkOrders()` sans ligne `import`, la règle de lint ne voit jamais le franchissement.
+Chaque bibliothèque reçoit un alias de chemin. Nuxt lit les alias dans `nuxt.config.ts` ; Sheriff lit les mêmes alias dans `paths` du `tsconfig.json` racine pour savoir dans quelle bibliothèque arrive un import. Les deux listes doivent donc correspondre.
 
-Les règles dans les applications Nuxt de Fleetline :
+Nuxt importe automatiquement les composants et les composables. C'est pratique dans une petite app et fatal pour les frontières : **un import qui n'est jamais écrit ne peut pas être linté.** Si une feature de billing peut utiliser `useWorkOrders()` sans ligne `import`, la règle de lint ne voit jamais le franchissement. Les auto-imports sont donc désactivés pour tout ce qui est hors de l'app :
 
-- les bibliothèques sont importées par des instructions `import` explicites via leurs alias de chemin, jamais enregistrées comme dossiers d'auto-import ;
+- les bibliothèques sont importées par des instructions `import` explicites via leurs alias, jamais enregistrées comme dossiers d'auto-import ;
 - les domaines ne sont pas des layers Nuxt, parce que les layers auto-importent leurs composants et composables dans l'app ;
-- l'application ne garde les auto-imports des API Vue et Nuxt que dans ses propres `pages/` et `layouts/`, et le code des bibliothèques importe les fonctions Nuxt depuis `#imports` ;
-- les layouts et middlewares qu'une page référence par leur nom dans `definePageMeta` sont, dans l'application, des réexports d'une ligne depuis `feature-shell` (section 13.5), car le lint ne peut pas vérifier un nom écrit dans une chaîne.
+- le code des bibliothèques importe Vue depuis `vue`, les fonctions Nuxt depuis `#imports`, les composants Nuxt depuis `#components` et VueUse depuis `@vueuse/core` ;
+- l'app ne garde les auto-imports des API Vue et Nuxt que dans ses propres `pages/`, `layouts/`, `middleware/` et `plugins/`.
 
-`apps/backoffice/nuxt.config.ts`
+`nuxt.config.ts`
 
 ```ts
+import { fileURLToPath } from 'node:url';
+
+const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
 export default defineNuxtConfig({
-  modules: ['@pinia/nuxt'],
+  future: { compatibilityVersion: 5 },
+  modules: ['@pinia/nuxt', '@vueuse/nuxt'],
   components: { dirs: [] },
   imports: { scan: false },
-  css: ['../../libs/shared/ui-design-system/src/styles/tokens.scss'],
+  alias: {
+    '@fleetline/maintenance': at('./libs/maintenance'),
+    '@fleetline/fleet': at('./libs/fleet'),
+    '@fleetline/identity': at('./libs/identity'),
+    '@fleetline/shared': at('./libs/shared'),
+  },
+  css: ['./libs/shared/design-system/styles/tokens.scss'],
   runtimeConfig: { public: { apiUrl: '' } },
 });
+```
+
+`tsconfig.json`
+
+```json
+{
+  "files": [],
+  "compilerOptions": {
+    "paths": {
+      "@fleetline/maintenance/*": ["./libs/maintenance/*"],
+      "@fleetline/fleet/*": ["./libs/fleet/*"],
+      "@fleetline/identity/*": ["./libs/identity/*"],
+      "@fleetline/shared/*": ["./libs/shared/*"]
+    }
+  },
+  "references": [
+    { "path": "./.nuxt/tsconfig.app.json" },
+    { "path": "./.nuxt/tsconfig.server.json" },
+    { "path": "./.nuxt/tsconfig.shared.json" },
+    { "path": "./.nuxt/tsconfig.node.json" }
+  ]
+}
+```
+
+La configuration Sheriff est celle de la section 8.4, avec deux ajouts. Le **design system** est une bibliothèque à part, `shared/design-system` au lieu d'une bibliothèque `ui-*`, avec son propre type, `type:design-system`. Il sert de fondation, comme Vue lui-même : shell, feature, ui et data-access peuvent l'utiliser, et data-access n'en prend que des types. Le **shell** a lui aussi son propre type, pour que `api` puisse le réexporter quand un autre domaine a besoin de l'app entière.
+
+`sheriff.config.ts`
+
+```ts
+import { anyTag, sameTag, type SheriffConfig } from '@softarc/sheriff-core';
+
+export const config: SheriffConfig = {
+  entryFile: 'app/app.vue',
+  ignoreFileExtensions: (defaults) => [...defaults, 'vue'],
+  modules: {
+    'libs/shared/design-system': ['domain:shared', 'type:design-system'],
+    'libs/<domain>/feature-shell': ['domain:<domain>', 'type:shell'],
+    'libs/<domain>/feature-<name>': ['domain:<domain>', 'type:feature'],
+    'libs/<domain>/ui-<name>': ['domain:<domain>', 'type:ui'],
+    'libs/<domain>/util-<name>': ['domain:<domain>', 'type:util'],
+    'libs/<domain>/data-access': ['domain:<domain>', 'type:data-access'],
+    'libs/<domain>/model': ['domain:<domain>', 'type:model'],
+    'libs/<domain>/api': ['domain:<domain>', 'type:api'],
+  },
+  depRules: {
+    root: ['type:shell', 'type:feature', 'type:ui', 'type:data-access', 'type:model', 'type:util', 'type:api', 'type:design-system'],
+    'domain:*': [sameTag, 'domain:shared', 'type:api', 'noTag'],
+    'type:shell': ['type:feature', 'type:ui', 'type:data-access', 'type:model', 'type:util', 'type:api', 'type:design-system'],
+    'type:feature': ['type:ui', 'type:data-access', 'type:model', 'type:util', 'type:api', 'type:design-system'],
+    'type:api': ['type:shell', 'type:feature', 'type:ui', 'type:data-access', 'type:model', 'type:util'],
+    'type:ui': ['type:ui', 'type:model', 'type:util', 'type:design-system'],
+    'type:data-access': ['type:data-access', 'type:model', 'type:util', 'type:design-system'],
+    'type:model': ['type:model', 'type:util'],
+    'type:util': ['type:util'],
+    'type:design-system': ['noTag'],
+    noTag: anyTag,
+  },
+};
+```
+
+`<domain>` et `<name>` sont des emplacements génériques : une seule entrée tague chaque domaine. `root` est l'app elle-même, `noTag` couvre Vue, Nuxt et tous les autres packages.
+
+`eslint.config.ts`
+
+```ts
+import pluginVue from 'eslint-plugin-vue';
+import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript';
+import sheriff from '@softarc/eslint-plugin-sheriff';
+
+export default defineConfigWithVueTs(
+  pluginVue.configs['flat/recommended'],
+  vueTsConfigs.recommendedTypeChecked,
+  {
+    files: ['{app,libs}/**/*.{ts,vue}'],
+    plugins: { '@softarc/sheriff': sheriff },
+    rules: {
+      '@softarc/sheriff/dependency-rule': 'error',
+      '@softarc/sheriff/deep-import': 'error',
+    },
+  },
+);
+```
+
+Un franchissement fait échouer `pnpm lint` avec un message qui nomme les deux côtés :
+
+```bash
+module /libs/billing/feature-invoices cannot access /libs/maintenance/data-access.
+Tag domain:billing has no clearance for tags domain:maintenance, type:data-access
 ```
 
 ### 13.3. Le store
 
 Le service HTTP est un composable. Il prend sa configuration dans le `runtimeConfig` de l'application, c'est-à-dire dans la DI de Nuxt, comme `WorkOrdersHttp` dans Angular obtient `API_BASE_URL` par `inject()`.
 
-`libs/maintenance/data-access/src/lib/work-orders.http.ts`
+`libs/maintenance/data-access/http/work-orders.http.ts`
 
 ```ts
 import { useRuntimeConfig } from '#imports';
@@ -1837,7 +1936,9 @@ export function useWorkOrdersHttp() {
 }
 ```
 
-`libs/maintenance/data-access/src/lib/work-orders.store.ts`
+Tant que l'endpoint n'existe pas, les deux mêmes fonctions lisent `__mocks__/work-orders.ts`. Le store ne voit pas la différence, et rien au-dessus de lui non plus.
+
+`libs/maintenance/data-access/stores/work-orders.store.ts`
 
 ```ts
 import { defineStore } from 'pinia';
@@ -1847,75 +1948,151 @@ import {
   type WorkOrder, type WorkOrderFilter,
 } from '@fleetline/maintenance/model';
 import { toErrorMessage } from '@fleetline/shared/util-http';
-import { useWorkOrdersHttp } from './work-orders.http';
+import { useWorkOrdersHttp } from '../http/work-orders.http';
 
-export const useWorkOrdersStore = defineStore('maintenance/work-orders', () => {
-  const http = useWorkOrdersHttp();
+export const useWorkOrdersStore = defineStore(
+  'maintenance/work-orders',
+  () => {
+    const http = useWorkOrdersHttp();
 
-  const byId = ref<Record<string, WorkOrder>>({});
-  const filter = ref<WorkOrderFilter>({ ...emptyFilter });
-  const error = ref<string | null>(null);
-  let inflight: AbortController | undefined;
+    const byId = ref<Record<string, WorkOrder>>({});
+    const filter = ref<WorkOrderFilter>({ ...emptyFilter });
+    const error = ref<string | null>(null);
+    let inflight: AbortController | undefined;
 
-  const all = computed(() => Object.values(byId.value).sort(byDueDate));
-  const visible = computed(() => all.value.filter((order) => matchesFilter(order, filter.value)));
-  const overdueCount = computed(() => all.value.filter((order) => isOverdue(order, new Date())).length);
+    const all = computed(() => Object.values(byId.value).sort(byDueDate));
+    const visible = computed(() => all.value.filter((order) => matchesFilter(order, filter.value)));
+    const overdueCount = computed(() => all.value.filter((order) => isOverdue(order, new Date())).length);
 
-  async function open(depotId: string) {
-    inflight?.abort();
-    const controller = new AbortController();
-    inflight = controller;
-    filter.value = { ...emptyFilter, depotId };
-    error.value = null;
-    try {
-      const orders = await http.list(depotId, controller.signal);
-      byId.value = Object.fromEntries(orders.map((order) => [order.id, order]));
-    } catch (cause) {
-      if (!controller.signal.aborted) error.value = toErrorMessage(cause);
+    async function open(depotId: string) {
+      inflight?.abort();
+      const controller = new AbortController();
+      inflight = controller;
+      filter.value = { ...emptyFilter, depotId };
+      error.value = null;
+      try {
+        const orders = await http.list(depotId, controller.signal);
+        byId.value = Object.fromEntries(orders.map((order) => [order.id, order]));
+      } catch (cause) {
+        if (!controller.signal.aborted) error.value = toErrorMessage(cause);
+      }
     }
-  }
 
-  function filterBy(change: Partial<Omit<WorkOrderFilter, 'depotId'>>) {
-    filter.value = { ...filter.value, ...change };
-  }
-
-  async function assign(id: string, assigneeId: string) {
-    const order = byId.value[id];
-    if (!order) return;
-    byId.value[id] = { ...order, assigneeId };
-    try {
-      byId.value[id] = await http.assign(id, assigneeId);
-    } catch (cause) {
-      byId.value[id] = order;
-      error.value = toErrorMessage(cause);
+    function filterBy(change: Partial<Omit<WorkOrderFilter, 'depotId'>>) {
+      filter.value = { ...filter.value, ...change };
     }
-  }
 
-  function $reset() {
-    inflight?.abort();
-    byId.value = {};
-    filter.value = { ...emptyFilter };
-    error.value = null;
-  }
+    async function assign(id: string, assigneeId: string) {
+      const order = byId.value[id];
+      if (!order) return;
+      byId.value[id] = { ...order, assigneeId };
+      try {
+        byId.value[id] = await http.assign(id, assigneeId);
+      } catch (cause) {
+        byId.value[id] = order;
+        error.value = toErrorMessage(cause);
+      }
+    }
 
-  return { byId, filter, error, visible, overdueCount, open, filterBy, assign, $reset };
-});
+    return { byId, filter, error, visible, overdueCount, open, filterBy, assign };
+  },
+  {
+    history: { pick: ['byId'], actions: ['assign'] },
+  },
+);
 ```
 
 `open` interrompt la requête précédente avant d'en envoyer une nouvelle : c'est le `switchMap` de la section 9.4 écrit à la main. Sans cela, un changement rapide de dépôt laisserait une réponse plus ancienne écraser une plus récente. `assign` n'interrompt rien, comme `mergeMap`, et en cas d'erreur restaure l'ordre mémorisé. Les erreurs sont interceptées par le store et enregistrées dans `error`, comme le fait le reducer de la section 9.3.
 
-`byId`, `filter` et `error` sont retournés pour que Pinia les sérialise dans le payload du rendu serveur et que le navigateur démarre avec le même état. `inflight` n'est pas retourné, il reste donc privé à l'instance du store. Un setup store ne reçoit pas `$reset` gratuitement, il le définit donc lui-même.
+`byId`, `filter` et `error` sont retournés pour que Pinia les sérialise dans le payload du rendu serveur et que le navigateur démarre avec le même état. `inflight` n'est pas retourné, il reste donc privé à l'instance du store.
 
-### 13.4. Le composable facade et la portée du store
+Le store ne définit ni `$reset` ni annulation. Les deux viennent de plugins Pinia, et le troisième argument de `defineStore` les active : ici, chaque `assign` peut être annulé.
 
-`libs/maintenance/data-access/src/lib/use-work-orders.ts`
+### 13.4. Les plugins Pinia
+
+Ce que chaque store écrirait sinon à la main existe une seule fois, dans `shared/util-pinia`. Les plugins jouent le rôle des meta-reducers dans NgRx :
+
+| Plugin | Option | Ce que reçoit le store |
+|---|---|---|
+| reset | aucune, toujours actif | `$reset()` pour les setup stores : retour à l'état de création du store, les clés persistées restent |
+| persist | `persist: { key, pick }` | l'état choisi, gardé dans `localStorage` sous une seule clé |
+| history | `history: { pick, actions, limit }` | `$history` : `undo`, `redo`, `canUndo`, `canRedo`, `commit`, `clear`, avec un snapshot avant chaque action listée |
+| autosave | `autosave: { actions, delay }` | `$autosave` : `state` (`saved` ou `saving`) et `touch()`, mis à jour après chaque action listée |
+
+Un setup store ne reçoit pas `$reset` de Pinia. Le plugin prend un snapshot de l'état de départ à la création du store et le restaure :
+
+`libs/shared/util-pinia/reset.ts`
+
+```ts
+import { type PiniaPluginContext } from 'pinia';
+import { snapshot } from './snapshot';
+
+export function resetPlugin({ store, options }: PiniaPluginContext) {
+  const persisted = new Set(options.persist?.pick ?? []);
+  const keys = Object.keys(store.$state).filter((key) => !persisted.has(key));
+  const initial = snapshot(store.$state, keys);
+  store.$reset = () => {
+    store.$patch((state: Record<string, unknown>) => Object.assign(state, structuredClone(initial)));
+    store.$history.clear();
+  };
+}
+```
+
+`snapshot` copie les clés choisies hors de l'état réactif avec `toRaw` et `structuredClone`. Les options sont typées une seule fois, en étendant les interfaces de Pinia :
+
+`libs/shared/util-pinia/types.ts`
+
+```ts
+import type { StoreAutosave, StoreHistory } from './state';
+
+export interface PersistOptions { key: string; pick: string[] }
+export interface HistoryOptions { pick: string[]; actions?: string[]; limit?: number }
+export interface AutosaveOptions { actions: string[]; delay?: number }
+
+declare module 'pinia' {
+  export interface DefineStoreOptionsBase<S, Store> {
+    persist?: PersistOptions;
+    history?: HistoryOptions;
+    autosave?: AutosaveOptions;
+  }
+
+  export interface PiniaCustomProperties {
+    $history: StoreHistory;
+    $autosave: StoreAutosave;
+  }
+}
+```
+
+L'app les enregistre une seule fois, après que `@pinia/nuxt` a créé Pinia :
+
+`app/plugins/pinia-plugins.ts`
+
+```ts
+import { PINIA_PLUGINS } from '@fleetline/shared/util-pinia';
+
+export default defineNuxtPlugin({
+  name: 'fleetline:pinia-plugins',
+  dependsOn: ['pinia'],
+  setup(nuxtApp) {
+    for (const plugin of PINIA_PLUGINS) nuxtApp.$pinia.use(plugin);
+  },
+});
+```
+
+Les facades exposent ce qu'ajoutent les plugins sous forme de valeurs simples (`canUndo`, `undo`, `saving`), jamais les objets `$history` ou `$autosave`. Une feature ne sait donc pas qu'un plugin existe.
+
+### 13.5. Le composable facade et la portée du store
+
+La facade et le provider d'un store sont dans un seul fichier de `composables/` :
+
+`libs/maintenance/data-access/composables/use-work-orders.ts`
 
 ```ts
 import { useAsyncData } from '#imports';
 import { storeToRefs } from 'pinia';
-import { toValue, type MaybeRefOrGetter } from 'vue';
+import { computed, onUnmounted, toValue, type MaybeRefOrGetter } from 'vue';
 import type { WorkOrder } from '@fleetline/maintenance/model';
-import { useWorkOrdersStore } from './work-orders.store';
+import { useWorkOrdersStore } from '../stores/work-orders.store';
 
 export async function useWorkOrders(depotId: MaybeRefOrGetter<string>) {
   const store = useWorkOrdersStore();
@@ -1932,21 +2109,12 @@ export async function useWorkOrders(depotId: MaybeRefOrGetter<string>) {
     filter,
     error,
     loading: pending,
+    canUndo: computed(() => store.$history.canUndo),
+    undo: () => store.$history.undo(),
     filterBy: store.filterBy,
     assign: (order: WorkOrder, assigneeId: string) => store.assign(order.id, assigneeId),
   };
 }
-```
-
-La clé est une fonction de `depotId` : changer de dépôt relance donc le chargement. Sur le serveur, `useAsyncData` attend les données ; dans le navigateur, la page s'hydrate à partir du payload sans seconde requête.
-
-Pinia garde un store par application, et sur le serveur un par requête. Sans étape supplémentaire, l'état de maintenance resterait en mémoire après la sortie du domaine. `provideWorkOrders()` donne la même portée que le provider sur une route dans Angular :
-
-`libs/maintenance/data-access/src/lib/work-orders.providers.ts`
-
-```ts
-import { onUnmounted } from 'vue';
-import { useWorkOrdersStore } from './work-orders.store';
 
 export function provideWorkOrders() {
   const store = useWorkOrdersStore();
@@ -1954,31 +2122,37 @@ export function provideWorkOrders() {
 }
 ```
 
-`onUnmounted` ne s'exécute pas sur le serveur : l'état arrive donc dans le payload avant l'hydratation, et dans le navigateur il disparaît quand le planificateur quitte maintenance.
+La clé est une fonction de `depotId` : changer de dépôt relance donc le chargement. Sur le serveur, `useAsyncData` attend les données ; dans le navigateur, la page s'hydrate à partir du payload sans seconde requête.
 
-`libs/maintenance/data-access/src/index.ts`
+Pinia garde un store par application, et sur le serveur un par requête. Sans étape supplémentaire, l'état de maintenance resterait en mémoire après la sortie du domaine. `provideWorkOrders()` donne la même portée que le provider sur une route dans Angular : le shell l'appelle, donc le store vit tant que le domaine est à l'écran. `onUnmounted` ne s'exécute pas sur le serveur : l'état arrive donc dans le payload avant l'hydratation, et dans le navigateur il disparaît quand le planificateur quitte maintenance.
+
+`libs/maintenance/data-access/index.ts`
 
 ```ts
-export { provideWorkOrders } from './lib/work-orders.providers';
-export { useWorkOrders } from './lib/use-work-orders';
+export * from './__mocks__/work-orders';
+export { provideWorkOrders, useWorkOrders } from './composables/use-work-orders';
 ```
+
+Les fixtures sont exportées pour que les tests et les écrans d'un prototype de design puissent les utiliser. Le store n'est pas exporté du tout.
 
 Une équipe qui préfère la séparation entre état serveur et état client comme en React se tourne vers **Pinia Colada**, la couche de requêtes officielle de Pinia : l'équivalent de TanStack Query, avec clés, cache et mutations optimistes. La facade et la feature ne changent pas.
 
-### 13.5. Feature, ui, shell et page
+### 13.6. Feature, ui, shell et page
 
-`libs/maintenance/feature-work-orders/src/lib/WorkOrdersPage.vue`
+Une feature est un écran. Elle prend son contexte dans ses props ou dans une facade, et n'émet rien vers le shell :
+
+`libs/maintenance/feature-work-orders/WorkOrdersScreen.vue`
 
 ```vue
 <script setup lang="ts">
 import { useWorkOrders } from '@fleetline/maintenance/data-access';
 import { StatusFilter, WorkOrderCard } from '@fleetline/maintenance/ui-work-order-card';
 import { useVehicleSummaries } from '@fleetline/fleet/api';
-import { EmptyState, Spinner } from '@fleetline/shared/ui-design-system';
+import { EmptyState, Spinner, UndoButton } from '@fleetline/shared/design-system';
 
 const { depotId } = defineProps<{ depotId: string }>();
 
-const { visible, overdueCount, filter, loading, filterBy, assign } = await useWorkOrders(() => depotId);
+const { visible, overdueCount, filter, loading, canUndo, undo, filterBy, assign } = await useWorkOrders(() => depotId);
 const vehicles = useVehicleSummaries(() => visible.value.map((order) => order.vehicleId));
 </script>
 
@@ -1990,6 +2164,7 @@ const vehicles = useVehicleSummaries(() => visible.value.map((order) => order.ve
     @update:status="(status) => filterBy({ status })"
     @update:query="(query) => filterBy({ query })"
   />
+  <UndoButton :disabled="!canUndo" @click="undo" />
   <Spinner v-if="loading" />
   <template v-else>
     <WorkOrderCard
@@ -2004,15 +2179,17 @@ const vehicles = useVehicleSummaries(() => visible.value.map((order) => order.ve
 </template>
 ```
 
-Vue 3.5 conserve la réactivité des props après déstructuration, si bien que `() => depotId` suit le changement de route.
+Vue 3.5 conserve la réactivité des props après déstructuration, si bien que `() => depotId` suit le changement de route. La règle `vue/no-setup-props-reactivity-loss` repère les endroits où une prop n'est lue qu'une fois.
 
-`libs/maintenance/ui-work-order-card/src/lib/WorkOrderCard.vue`
+Un dossier de feature contient l'écran et les parties qu'il est seul à utiliser (`WorkOrdersToolbar.vue`, `WorkOrdersEmpty.vue`), chacune assez petite pour se lire d'une traite. Une partie dont une deuxième feature a besoin passe dans une bibliothèque `ui-*`.
+
+`libs/maintenance/ui-work-order-card/WorkOrderCard.vue`
 
 ```vue
 <script setup lang="ts">
 import { computed } from 'vue';
 import { isOverdue, type WorkOrder } from '@fleetline/maintenance/model';
-import { Badge, MechanicPicker } from '@fleetline/shared/ui-design-system';
+import { Badge, MechanicPicker } from '@fleetline/shared/design-system';
 import { formatRelative } from '@fleetline/shared/util-date';
 
 const { workOrder, vehicleLabel } = defineProps<{ workOrder: WorkOrder; vehicleLabel: string }>();
@@ -2058,26 +2235,54 @@ const overdue = computed(() => isOverdue(workOrder, new Date()));
 </style>
 ```
 
-Le shell exporte un layout qui appelle `provideWorkOrders()`, et un middleware avec la condition de permission :
+Le domaine liste ses écrans une seule fois, dans `model/screens.ts` : id, libellé, icône et groupe. La navigation, la palette de commandes et la validation de la page lisent toutes cette liste. Le shell associe chaque id à une vue chargée à la demande, si bien que le code d'un écran n'est téléchargé que lorsqu'on l'ouvre :
 
-`libs/maintenance/feature-shell/src/lib/MaintenanceLayout.vue`
+`libs/maintenance/feature-shell/maintenance-views.ts`
+
+```ts
+import { defineAsyncComponent } from 'vue';
+
+export const maintenanceViews = {
+  'work-orders': defineAsyncComponent(() =>
+    import('@fleetline/maintenance/feature-work-orders').then((m) => m.WorkOrdersScreen),
+  ),
+  'planning-board': defineAsyncComponent(() =>
+    import('@fleetline/maintenance/feature-planning-board').then((m) => m.PlanningBoardScreen),
+  ),
+};
+```
+
+Le shell est un composant. Il appelle les providers, dessine le cadre du domaine et affiche l'écran courant :
+
+`libs/maintenance/feature-shell/MaintenanceShell.vue`
 
 ```vue
 <script setup lang="ts">
 import { provideWorkOrders } from '@fleetline/maintenance/data-access';
-import { AppLayout } from '@fleetline/shared/ui-layout';
+import { SCREENS, type Screen } from '@fleetline/maintenance/model';
+import { AppLayout, SideNav } from '@fleetline/shared/design-system';
+import { maintenanceViews } from './maintenance-views';
+
+const { depotId, screen } = defineProps<{ depotId: string; screen: Screen }>();
 
 provideWorkOrders();
 </script>
 
 <template>
   <AppLayout>
-    <slot />
+    <template #nav>
+      <SideNav :items="SCREENS" :current="screen" :base="`/maintenance/${depotId}`" />
+    </template>
+    <Suspense>
+      <component :is="maintenanceViews[screen]" :depot-id="depotId" />
+    </Suspense>
   </AppLayout>
 </template>
 ```
 
-`libs/maintenance/feature-shell/src/lib/require-maintenance-read.ts`
+Le shell exporte aussi le route middleware avec la condition de permission :
+
+`libs/maintenance/feature-shell/require-maintenance-read.ts`
 
 ```ts
 import { abortNavigation, defineNuxtRouteMiddleware } from '#imports';
@@ -2088,55 +2293,59 @@ export const requireMaintenanceRead = defineNuxtRouteMiddleware(() => {
 });
 ```
 
-L'application se contente de les réexporter, si bien que le lint voit l'import depuis `feature-shell` :
+Une page référence un middleware par un nom écrit dans une chaîne, et le lint ne peut pas vérifier une chaîne. L'app contient donc un réexport d'une ligne, et le lint voit l'import depuis `feature-shell` :
 
-`apps/backoffice/app/layouts/maintenance.vue`
-
-```vue
-<script setup lang="ts">
-import { MaintenanceLayout } from '@fleetline/maintenance/feature-shell';
-</script>
-
-<template>
-  <MaintenanceLayout>
-    <slot />
-  </MaintenanceLayout>
-</template>
-```
-
-`apps/backoffice/app/middleware/maintenance-read.ts`
+`app/middleware/maintenance-read.ts`
 
 ```ts
 export { requireMaintenanceRead as default } from '@fleetline/maintenance/feature-shell';
 ```
 
-`apps/backoffice/app/pages/maintenance/depots/[depotId]/work-orders.vue`
+L'app a une page par domaine. Elle lit la route, valide l'écran par rapport au registre et affiche le shell :
+
+`app/pages/maintenance/[depotId]/[[screen]].vue`
 
 ```vue
 <script setup lang="ts">
 import { computed } from 'vue';
-import { definePageMeta, useRoute } from '#imports';
-import { WorkOrdersPage } from '@fleetline/maintenance/feature-work-orders';
+import { MaintenanceShell } from '@fleetline/maintenance/feature-shell';
+import { DEFAULT_SCREEN, isScreen, screenLabel, type Screen } from '@fleetline/maintenance/model';
 
-definePageMeta({ layout: 'maintenance', middleware: ['maintenance-read'] });
+definePageMeta({
+  middleware: ['maintenance-read'],
+  validate: (route) => isScreen(route.params.screen || DEFAULT_SCREEN),
+});
 
 const route = useRoute();
 const depotId = computed(() => String(route.params.depotId));
+const screen = computed(() => (route.params.screen || DEFAULT_SCREEN) as Screen);
+useHead({ title: () => screenLabel(screen.value) });
 </script>
 
 <template>
-  <WorkOrdersPage :depot-id="depotId" />
+  <MaintenanceShell :depot-id="depotId" :screen="screen" />
 </template>
+```
+
+Les layouts de l'app restent minces : ils chargent les feuilles de style et le thème du design system et affichent un `<slot />`. Rien dans `app/` ne connaît un store.
+
+Un autre domaine qui a besoin de toute l'app de maintenance, par exemple un tableau de bord qui l'intègre, l'obtient depuis `api` sous forme de loader différé, si bien que le code n'est téléchargé que lorsqu'il est affiché :
+
+`libs/maintenance/api/index.ts`
+
+```ts
+export const loadMaintenanceShell = () =>
+  import('@fleetline/maintenance/feature-shell').then((m) => m.MaintenanceShell);
 ```
 
 En Vue, `useVehicleSummaries` de `fleet/api` est un petit store Pinia avec une action `ensureLoaded`, la même qu'en section 12.8, et un composable qui l'appelle :
 
-`libs/fleet/data-access/src/lib/use-vehicle-summaries.ts`
+`libs/fleet/data-access/composables/use-vehicle-summaries.ts`
 
 ```ts
 import { storeToRefs } from 'pinia';
 import { toValue, watch, type MaybeRefOrGetter } from 'vue';
-import { useVehicleSummaryStore } from './vehicle-summary.store';
+import { useVehicleSummaryStore } from '../stores/vehicle-summary.store';
 
 export function useVehicleSummaries(ids: MaybeRefOrGetter<readonly string[]>) {
   const store = useVehicleSummaryStore();
@@ -2145,13 +2354,17 @@ export function useVehicleSummaries(ids: MaybeRefOrGetter<readonly string[]>) {
 }
 ```
 
-### 13.6. Les pièges propres à Nuxt
+### 13.7. Les pièges propres à Nuxt
 
-- **Linter les fichiers `.vue`** demande `vue-eslint-parser` dans la configuration ESLint ; sinon la règle de frontière ignore silencieusement chaque composant. C'est pour cette raison que le motif `files` de la section 8.2 inclut `**/*.vue`.
+- **Sheriff ne suit pas les imports de `.vue`.** TypeScript ne sait pas résoudre un fichier `.vue`, donc `ignoreFileExtensions` les ignore. Cela reste sûr tant qu'un fichier `.vue` n'est importé que depuis sa propre bibliothèque ; entre bibliothèques, chaque import passe par un `index.ts`, que Sheriff vérifie bien.
+- **Deux listes d'alias.** `alias` dans `nuxt.config.ts` et `paths` dans `tsconfig.json` doivent nommer les mêmes dossiers. Un alias qui n'existe que dans Nuxt compile, mais Sheriff ne voit pas quelle bibliothèque il atteint.
+- **Linter les fichiers `.vue`** demande `vue-eslint-parser`, que `@vue/eslint-config-typescript` met en place ; sinon la règle de frontière ignore silencieusement chaque composant.
 - **Un store par requête.** Pinia avec `@pinia/nuxt` en crée déjà un par requête côté serveur. Ne gardez jamais d'état dans un `ref` au niveau du module dans une bibliothèque : côté serveur, il serait partagé entre utilisateurs.
 - **`useAsyncData` a sa place dans la facade**, pas dans le store. Le store reste utilisable depuis les tests et depuis du code exclusivement client.
-- **Un `await` au premier niveau de `<script setup>`** exige un `<Suspense>` au-dessus du composant. Les pages Nuxt en ont un ; un composant de feature rendu ailleurs doit y être enveloppé.
-- **Des styles uniquement `scoped`.** Un bloc `<style>` sans `scoped` dans une bibliothèque finit dans le CSS global de toute l'application.
+- **Plugins uniquement navigateur.** `persist` lit `localStorage`, il ne fait donc rien sur le serveur ; l'état persisté apparaît après l'hydratation. Une application rendue uniquement dans le navigateur (`ssr: false`) n'a pas ce décalage.
+- **Un `await` au premier niveau de `<script setup>`** exige un `<Suspense>` au-dessus du composant. Les pages Nuxt en ont un ; un écran affiché par `<component :is>` dans le shell y est enveloppé.
+- **Des styles `scoped` par défaut.** Un bloc `<style>` sans `scoped` dans une bibliothèque finit dans le CSS global de toute l'application. La seule exception est le shell : les classes que partagent tous les écrans d'un domaine peuvent y vivre, sans `scoped` et préfixées par le domaine.
+- **TypeScript 6, pas 7.** `vue-tsc` a besoin de l'API JavaScript de TypeScript, que TypeScript 7 natif ne fournit pas encore.
 
 ## 14. Côte à côte
 
@@ -2162,21 +2375,21 @@ Le même cas d'usage dans trois frameworks, fichier par fichier :
 | Bibliothèque | Angular | React / Next.js | Vue / Nuxt |
 |---|---|---|---|
 | `model` | `work-order.ts` | le même fichier | le même fichier |
-| état de `data-access` | `createFeature` + `createEntityAdapter` | TanStack Query (serveur) + Zustand (client) | setup store Pinia |
+| état de `data-access` | `createFeature` + `createEntityAdapter` | TanStack Query (serveur) + Zustand (client) | setup store Pinia + plugins Pinia |
 | effects de `data-access` | `createEffect` fonctionnel | `queryFn` et `useMutation` | actions asynchrones du store + `useAsyncData` |
 | concurrence | `switchMap` / `mergeMap` | clé de requête + `signal` | `AbortController` |
 | service HTTP | `@Service()` + `HttpClient` | module au-dessus de `createApiClient` | composable avec `$fetch.create` |
 | facade de `data-access` | `WorkOrdersFacade` (signals) | `useWorkOrders()` (valeurs) | `useWorkOrders()` (refs) |
-| portée de l'état | `provideWorkOrders()` sur une route | `<WorkOrdersProvider>` dans le layout du shell | `provideWorkOrders()` dans le layout du shell |
+| portée de l'état | `provideWorkOrders()` sur une route | `<WorkOrdersProvider>` dans le layout du shell | `provideWorkOrders()` dans le composant shell |
 | `ui` | `input()` / `output()` | props / callbacks | `defineProps` / `defineEmits` |
 | styles `ui` | `styleUrl`, encapsulation émulée | CSS Modules | `<style scoped>` |
 | `feature` | composant standalone, `OnPush` par défaut | conteneur serveur + client component | single-file component |
-| `shell` | `Routes` avec `providers` et `canActivate` | layout serveur avec providers | layout + route middleware |
-| route de l'app | `loadChildren` | `page.tsx` | `pages/*.vue` |
+| `shell` | `Routes` avec `providers` et `canActivate` | layout serveur avec providers | composant shell avec écrans chargés à la demande + route middleware |
+| route de l'app | `loadChildren` | `page.tsx` | une page `pages/<domain>/…/[[screen]].vue` par domaine |
 | fausse facade dans un test | provider dans `TestBed` | `vi.mock` du module | `vi.mock` du module |
-| frontières | `@nx/enforce-module-boundaries` | la même règle | la même règle, avec `vue-eslint-parser` |
+| frontières | `@nx/enforce-module-boundaries` | la même règle | Sheriff avec les mêmes tags, avec `vue-eslint-parser` |
 
-Ce qui reste identique dans les trois : le dossier de chaque fichier, les tags, la règle de lint, la bibliothèque `model`, les membres de la facade (en React sans `open()`, car la requête s'ouvre d'elle-même), les styles des composants et les tests de la bibliothèque `model`. Un développeur qui passe d'une app Fleetline à l'autre n'a à réapprendre que le framework lui-même.
+Ce qui reste identique dans les trois : le domaine et la bibliothèque de chaque fichier, les tags et les règles d'import, la bibliothèque `model`, les membres de la facade (en React sans `open()`, car la requête s'ouvre d'elle-même), les styles des composants et les tests de la bibliothèque `model`. Un développeur qui passe d'une app Fleetline à l'autre n'a à réapprendre que le framework lui-même.
 
 ## 15. Tester par type de bibliothèque
 
