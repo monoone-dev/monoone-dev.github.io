@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Small software, private by default",
-    "description": "MonoOne makes IndexOne, private AI meeting notes for Mac and the web; RigOne, a control room for coding agents; and SurfaceOne, a design system for Angular and Vue. Free to start."
+    "title": "Work with AI, keep the controls",
+    "description": "MonoOne builds IndexOne, private AI meeting notes for Mac and the web; RigOne, the Mac control room for coding agents; and SurfaceOne, a design system for Angular, Vue, React and React Native."
   },
   "nav": {
     "principles": "Principles",
@@ -20,9 +20,9 @@
   },
   "hero": {
     "badge": "Independent software · Mac & web",
-    "title1": "Small software.",
-    "title2": "Private by default.",
-    "description": "We build tools that keep your data on your device and leave you with files you own.",
+    "title1": "Work with AI.",
+    "title2": "Keep the controls.",
+    "description": "Independent Mac apps and developer tools. Your data stays on your machine by default, in open formats you control.",
     "cta": "Meet Projects"
   },
   "stats": {
@@ -39,7 +39,7 @@
       },
       "ownFiles": {
         "title": "Files you own",
-        "description": "Plain Markdown on disk. No proprietary formats, no lock-in, no export ritual."
+        "description": "Markdown exports, plain files on disk and standard CSS tokens. No proprietary formats, no lock-in, no export ritual."
       },
       "private": {
         "title": "Private by default",
@@ -47,7 +47,7 @@
       },
       "mac": {
         "title": "Mac and web",
-        "description": "Native Mac apps, signed and notarized. SurfaceOne is plain CSS with Angular and Vue components for any web app."
+        "description": "Signed, notarized native Mac apps, paired with web apps and SurfaceOne components for Angular, Vue, React and React Native."
       }
     }
   },
@@ -83,8 +83,8 @@
   },
   "indexOne": {
     "status": "Free on the Mac",
-    "tagline": "Private AI meeting notes on your Mac, with optional cloud spaces.",
-    "description": "IndexOne records both sides of a call without a bot, transcribes it on your Mac and writes a structured note you can check against the recording. In the On this Mac space, recording, transcription and Ivy, its assistant, work without an account, and your library sits in an encrypted database. Optional cloud spaces open in any browser: a free account to start, paid plans when you need more. They are not end-to-end encrypted.",
+    "tagline": "Private AI meeting notes on Mac and the web, with optional cloud spaces.",
+    "description": "IndexOne records both sides of a call on your Mac without a bot (or with an optional meeting bot when you want remote capture), transcribes on-device and writes a structured note whose receipts link back to the audio. In the On this Mac space, recording, transcription and Ivy work without an account in an encrypted database. Optional cloud spaces open in any browser, with an iPhone app on the way; they are not end-to-end encrypted.",
     "audience": "People who spend their day in calls and want notes they can check, with the option to keep audio on their Mac.",
     "meta": {
       "macos": "macOS 13.4+",
@@ -94,7 +94,7 @@
     "features": {
       "bothSides": {
         "title": "Both sides of the call",
-        "description": "Your mic and the other side, merged into one clear transcript."
+        "description": "Your mic and system audio merged into one transcript on Mac, or an optional meeting bot for remote calls."
       },
       "whisper": {
         "title": "On-device Whisper",
@@ -110,7 +110,7 @@
       },
       "encrypted": {
         "title": "Encrypted and lockable",
-        "description": "One encrypted database on your Mac, plus per-folder Touch ID locks."
+        "description": "Encrypted SQLite on your Mac, plus Touch ID folder locks that hide sealed notes from search and MCP."
       },
       "ai": {
         "title": "Your AI, your choice",
@@ -138,30 +138,30 @@
   },
   "rigOne": {
     "status": "Free",
-    "tagline": "A native macOS control room for coding agents.",
-    "description": "RigOne turns a row of coding agents into one graph you can see. Define an agent once, place it on a canvas, connect the steps, and run the graph against a folder on your Mac. Claude Code and Codex are first-class peers, independent branches really do run at the same time, and the evidence of a run outlives the terminal it came from.",
-    "audience": "Developers who run several coding agents and want to see, and repeat, how the work gets done.",
+    "tagline": "The Mac IDE and control room for coding agents.",
+    "description": "RigOne runs Claude Code, Codex, OpenCode and Gemini CLI as one team against your local repositories. Build visual workflows or hand a goal to Auto: independent steps run in parallel in isolated copies, RigOne runs your checks itself, and you review every changed line before anything reaches your branch.",
+    "audience": "Developers using Claude Code, Codex, OpenCode or Gemini CLI who want parallel runs, real checks and IDE-style review.",
     "meta": {
       "macos": "macOS 13+",
       "silicon": "Apple Silicon",
-      "ownCli": "Your own agent CLI"
+      "ownCli": "Claude Code · Codex · OpenCode · Gemini CLI"
     },
     "features": {
       "canvas": {
-        "title": "Visual workflows",
-        "description": "Agent steps, commands, checks, loops and retries, saved as a graph you run again."
+        "title": "Visual workflows & Auto",
+        "description": "Chain agent steps, checks, checkpoints and retries on a canvas, or hand a goal to Auto."
       },
       "parallel": {
-        "title": "Real parallel execution",
-        "description": "Independent branches overlap in time instead of queueing behind one worker."
+        "title": "Isolated parallel runs",
+        "description": "Independent steps run at the same time in their own copies; nothing reaches your branch until you take it."
       },
       "watch": {
-        "title": "A run you can read",
-        "description": "The plan on one side, what every agent said on the other, questions pinned."
+        "title": "IDE-style review & checks",
+        "description": "Inspect every changed line, leave comments for the agent, and let RigOne run the checks instead of trusting promises."
       },
       "agents": {
-        "title": "Reusable agents",
-        "description": "Vendor, model, file access, tools and skills: chosen once per role."
+        "title": "Multi-vendor teams",
+        "description": "Mix Claude Code, Codex, OpenCode, Gemini CLI and local Ollama models in one run, with spend tracked per task."
       },
       "context": {
         "title": "Project-scoped knowledge",
@@ -189,11 +189,11 @@
   },
   "surfaceOne": {
     "status": "Free",
-    "tagline": "A design system and component library for Angular and Vue.",
-    "description": "SurfaceOne is a design system and component library that any app can use. Design tokens and skins ship as plain CSS; Angular and Vue / Nuxt components sit on top, and React is planned on the same tokens. Over 70 components, from forms and overlays to charts, graphs and recording controls.",
-    "audience": "Teams building Angular or Vue apps who want one consistent look without writing a design system from scratch.",
+    "tagline": "A design system and component library for Angular, Vue, React and React Native.",
+    "description": "SurfaceOne is an accessible design system and component library any app can use. Design tokens and six skins ship as plain CSS, with matching components for Angular 22, Vue 3 / Nuxt, React 19 / Next.js and React Native / Expo. Over 70 component families, checked with axe-core to WCAG 2.2 AA.",
+    "audience": "Teams building Angular, Vue, React or React Native apps who want one consistent system without building it from scratch.",
     "meta": {
-      "frameworks": "Angular · Vue · Nuxt",
+      "frameworks": "Angular · Vue · React · React Native",
       "themes": "Light and dark",
       "languages": "Docs in 9 languages"
     },
@@ -203,16 +203,16 @@
         "description": "Framework-agnostic CSS: colors, type, spacing and self-hosted fonts."
       },
       "skins": {
-        "title": "Three skins, five accents",
-        "description": "Studio, Paper and Minimalist, each in light and dark."
+        "title": "Six skins, five accents",
+        "description": "Studio, Paper, Minimalist, Neumorphism, Material and Surface — each in light and dark."
       },
       "components": {
-        "title": "Angular and Vue components",
-        "description": "Signal-first Angular parts with Vue 3 and Nuxt twins, one entry point per component."
+        "title": "Angular, Vue, React & Native",
+        "description": "Signal-first Angular 22 parts with Vue 3 / Nuxt, React 19 / Next.js and React Native / Expo twins."
       },
       "docs": {
         "title": "Docs and Storybook",
-        "description": "Docs in nine languages with Angular and Vue code, every component in Storybook, checked with axe-core."
+        "description": "Docs in nine languages with live code examples, every component in Storybook, checked with axe-core."
       },
       "mcp": {
         "title": "MCP server",
@@ -226,7 +226,7 @@
     "steps": {
       "install": {
         "title": "Install",
-        "description": "Add the tokens package and the components for Angular or Vue."
+        "description": "Add the tokens package and the components for Angular, Vue, React or React Native."
       },
       "theme": {
         "title": "Pick a look",
@@ -245,7 +245,7 @@
     "discussions": "Discussions"
   },
   "footer": {
-    "tagline": "macOS-first · local-first · plain Markdown"
+    "tagline": "Mac & web · local-first · open formats"
   },
   "blog": {
     "eyebrow": "MonoOne · Blog",

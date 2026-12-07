@@ -79,7 +79,6 @@ export const projects: Project[] = [
     key: 'rigOne',
     name: 'RigOne',
     mark: 'RigOneMark',
-    stage: 'alpha',
     accent: ['#5826ff', '#9d48fb'],
     repo: 'rig-one-landing-page',
     category: 'DeveloperApplication',

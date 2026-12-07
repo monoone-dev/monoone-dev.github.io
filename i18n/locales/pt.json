@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Software pequeno, privado por padrão",
-    "description": "A MonoOne faz o IndexOne, notas de reunião privadas com IA para Mac e web; o RigOne, uma sala de controle para agentes de programação; e o SurfaceOne, um design system para Angular e Vue. Comece grátis."
+    "title": "Trabalhe com IA, mantenha o controle",
+    "description": "A MonoOne cria o IndexOne, notas de reunião privadas com IA para Mac e web; o RigOne, a sala de controle no Mac para agentes de código; e o SurfaceOne, um design system para Angular, Vue, React e React Native."
   },
   "nav": {
     "principles": "Princípios",
@@ -20,9 +20,9 @@
   },
   "hero": {
     "badge": "Software independente · Mac e web",
-    "title1": "Software pequeno.",
-    "title2": "Privado por padrão.",
-    "description": "Criamos ferramentas que mantêm seus dados no seu dispositivo e deixam com você arquivos que são seus.",
+    "title1": "Trabalhe com IA.",
+    "title2": "Mantenha o controle.",
+    "description": "Aplicativos independentes para Mac e ferramentas de desenvolvimento. Seus dados ficam no seu dispositivo por padrão, em formatos abertos sob seu controle.",
     "cta": "Conheça os projetos"
   },
   "stats": {
@@ -39,7 +39,7 @@
       },
       "ownFiles": {
         "title": "Arquivos que são seus",
-        "description": "Markdown simples no disco. Sem formatos proprietários, sem aprisionamento, sem exportações trabalhosas."
+        "description": "Exportação em Markdown, arquivos simples em disco e tokens CSS padrão. Sem formatos proprietários, sem aprisionamento."
       },
       "private": {
         "title": "Privado por padrão",
@@ -47,7 +47,7 @@
       },
       "mac": {
         "title": "Mac e web",
-        "description": "Apps nativas para Mac, assinadas e notarizadas. O SurfaceOne é CSS simples com componentes Angular e Vue para qualquer app web."
+        "description": "Apps nativos para Mac assinados e notarizados, junto com apps web e componentes SurfaceOne para Angular, Vue, React e React Native."
       }
     }
   },
@@ -83,8 +83,8 @@
   },
   "indexOne": {
     "status": "Grátis no Mac",
-    "tagline": "Notas de reunião privadas com IA no seu Mac, com espaços na nuvem opcionais.",
-    "description": "O IndexOne grava os dois lados de uma chamada sem bot, transcreve no seu Mac e escreve uma nota estruturada que você pode conferir com a gravação. No espaço On this Mac, a gravação, a transcrição e a assistente Ivy funcionam sem conta, e sua biblioteca fica em um banco de dados criptografado. Os espaços na nuvem, opcionais, abrem em qualquer navegador: uma conta gratuita para começar e planos pagos quando você precisar de mais. Eles não têm criptografia de ponta a ponta.",
+    "tagline": "Notas de reunião privadas com IA no Mac e na web, com espaços opcionais na nuvem.",
+    "description": "O IndexOne grava os dois lados de uma chamada no Mac sem bot (ou com um bot opcional para captura remota), transcreve no dispositivo e gera uma nota estruturada ligada ao áudio. No espaço On this Mac, gravação, transcrição e Ivy funcionam sem conta em um banco criptografado. Espaços opcionais na nuvem abrem em qualquer navegador, com app de iPhone a caminho; não têm criptografia ponta a ponta.",
     "audience": "Quem passa o dia em chamadas e quer notas que possa conferir, com a opção de manter o áudio no próprio Mac.",
     "meta": {
       "macos": "macOS 13.4+",
@@ -94,7 +94,7 @@
     "features": {
       "bothSides": {
         "title": "Os dois lados da chamada",
-        "description": "Seu microfone e o outro lado, unidos em uma transcrição clara."
+        "description": "Seu microfone e o áudio do sistema unidos em uma transcrição no Mac, ou um bot opcional para chamadas remotas."
       },
       "whisper": {
         "title": "Whisper no dispositivo",
@@ -110,7 +110,7 @@
       },
       "encrypted": {
         "title": "Criptografado e bloqueável",
-        "description": "Um banco de dados criptografado no seu Mac, com bloqueio por pasta via Touch ID."
+        "description": "SQLite criptografado no Mac e bloqueios de pastas por Touch ID que ocultam notas seladas da busca e do MCP."
       },
       "ai": {
         "title": "Sua IA, sua escolha",
@@ -138,30 +138,30 @@
   },
   "rigOne": {
     "status": "Grátis",
-    "tagline": "Uma sala de controle nativa do macOS para agentes de código.",
-    "description": "O RigOne transforma uma fila de agentes de código em um grafo que se enxerga. Defina um agente uma vez, coloque-o na tela, ligue os passos e rode o grafo sobre uma pasta do seu Mac. Claude Code e Codex ficam em pé de igualdade, ramos independentes rodam mesmo ao mesmo tempo e as provas de uma execução sobrevivem ao terminal.",
-    "audience": "Desenvolvedores que usam vários agentes de código e querem ver, e repetir, como o trabalho é feito.",
+    "tagline": "O IDE e sala de controle no Mac para agentes de código.",
+    "description": "O RigOne executa Claude Code, Codex, OpenCode e Gemini CLI como um time nos seus repositórios locais. Monte fluxos visuais ou entregue um objetivo ao Auto: passos independentes rodam em paralelo em cópias isoladas, o RigOne roda as verificações e você revisa cada linha alterada antes de levar para sua branch.",
+    "audience": "Desenvolvedores que usam Claude Code, Codex, OpenCode ou Gemini CLI e querem execuções paralelas, verificações reais e revisão estilo IDE.",
     "meta": {
       "macos": "macOS 13+",
       "silicon": "Apple Silicon",
-      "ownCli": "A sua CLI de agente"
+      "ownCli": "Claude Code · Codex · OpenCode · Gemini CLI"
     },
     "features": {
       "canvas": {
-        "title": "Fluxos que se enxergam",
-        "description": "Passos, comandos, verificações, laços e tentativas salvos como um grafo."
+        "title": "Fluxos visuais e Auto",
+        "description": "Conecte passos de agentes, verificações, checkpoints e tentativas em um canvas, ou entregue um objetivo ao Auto."
       },
       "parallel": {
-        "title": "Paralelismo de verdade",
-        "description": "Ramos independentes se sobrepõem em vez de esperar atrás de um executor."
+        "title": "Execução paralela isolada",
+        "description": "Passos independentes rodam ao mesmo tempo em cópias próprias; nada chega à sua branch até você aceitar."
       },
       "watch": {
-        "title": "Uma execução legível",
-        "description": "O plano de um lado, a fala de cada agente do outro, perguntas fixadas."
+        "title": "Revisão IDE e verificações",
+        "description": "Inspecione cada linha alterada, deixe comentários para o agente e deixe o RigOne rodar os testes."
       },
       "agents": {
-        "title": "Agentes reutilizáveis",
-        "description": "Fornecedor, modelo, acesso a arquivos, ferramentas e habilidades por papel."
+        "title": "Times multimodelo",
+        "description": "Combine Claude Code, Codex, OpenCode, Gemini CLI e modelos locais Ollama em uma só execução, com custo por tarefa."
       },
       "context": {
         "title": "Conhecimento do projeto",
@@ -189,11 +189,11 @@
   },
   "surfaceOne": {
     "status": "Grátis",
-    "tagline": "Um design system e uma biblioteca de componentes para Angular e Vue.",
-    "description": "SurfaceOne é um design system e uma biblioteca de componentes que qualquer app pode usar. Tokens e skins são CSS simples; por cima vêm componentes para Angular e Vue / Nuxt, e o React está planeado sobre os mesmos tokens. Mais de 70 componentes, de formulários e overlays a gráficos, grafos e controlos de gravação.",
-    "audience": "Equipes que criam apps em Angular ou Vue e querem um visual consistente sem escrever um design system do zero.",
+    "tagline": "Um design system e biblioteca de componentes para Angular, Vue, React e React Native.",
+    "description": "O SurfaceOne é um design system acessível para qualquer aplicativo. Tokens e seis skins vêm em CSS puro, com componentes equivalentes para Angular 22, Vue 3 / Nuxt, React 19 / Next.js e React Native / Expo. Mais de 70 famílias de componentes verificadas com axe-core para WCAG 2.2 AA.",
+    "audience": "Equipes construindo apps em Angular, Vue, React ou React Native que querem um sistema consistente sem começar do zero.",
     "meta": {
-      "frameworks": "Angular · Vue · Nuxt",
+      "frameworks": "Angular · Vue · React · React Native",
       "themes": "Claro e escuro",
       "languages": "Docs em 9 idiomas"
     },
@@ -203,16 +203,16 @@
         "description": "CSS independente de framework: cores, tipografia, espaçamento e fontes próprias."
       },
       "skins": {
-        "title": "Três skins, cinco acentos",
-        "description": "Studio, Paper e Minimalist, cada um em claro e escuro."
+        "title": "Seis skins, cinco acentos",
+        "description": "Studio, Paper, Minimalist, Neumorphism, Material e Surface — cada uma em modo claro e escuro."
       },
       "components": {
-        "title": "Componentes Angular e Vue",
-        "description": "Peças Angular baseadas em signals com gémeos para Vue 3 e Nuxt, um ponto de entrada por componente."
+        "title": "Angular, Vue, React e Native",
+        "description": "Componentes Angular 22 baseados em signals com equivalentes em Vue 3 / Nuxt, React 19 / Next.js e React Native / Expo."
       },
       "docs": {
         "title": "Docs e Storybook",
-        "description": "Documentação em nove idiomas com código Angular e Vue, cada componente no Storybook, verificado com axe-core."
+        "description": "Documentação em nove idiomas com exemplos de código, cada componente no Storybook, verificado com axe-core."
       },
       "mcp": {
         "title": "Servidor MCP",
@@ -226,7 +226,7 @@
     "steps": {
       "install": {
         "title": "Instale",
-        "description": "Adicione o pacote de tokens e os componentes para Angular ou Vue."
+        "description": "Adicione o pacote de tokens e os componentes para Angular, Vue, React ou React Native."
       },
       "theme": {
         "title": "Escolha um visual",
@@ -245,7 +245,7 @@
     "discussions": "Discussões"
   },
   "footer": {
-    "tagline": "macOS primeiro · local primeiro · Markdown simples"
+    "tagline": "Mac e web · local-first · formatos abertos"
   },
   "blog": {
     "eyebrow": "MonoOne · Blog",
