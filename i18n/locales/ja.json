@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "小さなソフトウェア。最初からプライバシー重視",
-    "description": "MonoOne は、Mac と Web で使えるプライベートな AI 会議ノート IndexOne、コーディングエージェントのコントロールルーム RigOne、Angular と Vue のためのデザインシステム SurfaceOne をつくっています。無料で始められます。"
+    "title": "AI と働き、主導権は手元に",
+    "description": "MonoOne は Mac と Web 向けのプライベート AI 会議ノート IndexOne、Mac 向けコーディングエージェント制御室 RigOne、Angular・Vue・React・React Native 向けデザインシステム SurfaceOne を開発しています。"
   },
   "nav": {
     "principles": "理念",
@@ -20,9 +20,9 @@
   },
   "hero": {
     "badge": "インディペンデントソフトウェア · Mac と Web",
-    "title1": "小さなソフトウェア。",
-    "title2": "最初からプライベート。",
-    "description": "データをあなたのデバイスに留め、あなたが所有するファイルを残すツールをつくっています。",
+    "title1": "AI と働く。",
+    "title2": "主導権は手元に。",
+    "description": "独立系の Mac アプリと開発者ツール。データは既定であなたの端末に留まり、管理できるオープンな形式で残ります。",
     "cta": "プロジェクトを見る"
   },
   "stats": {
@@ -39,7 +39,7 @@
       },
       "ownFiles": {
         "title": "ファイルはあなたのもの",
-        "description": "ディスク上のプレーンな Markdown。独自形式も、ロックインも、面倒なエクスポートもありません。"
+        "description": "Markdown エクスポート、ディスク上のプレーンファイル、標準 CSS トークン。独自形式もロックインもありません。"
       },
       "private": {
         "title": "最初からプライベート",
@@ -47,7 +47,7 @@
       },
       "mac": {
         "title": "Mac と Web",
-        "description": "Mac アプリはネイティブで、署名と公証済み。SurfaceOne はあらゆる Web アプリで使えるプレーンな CSS と、Angular と Vue のコンポーネントです。"
+        "description": "署名・公証済みのネイティブ Mac アプリと Web アプリ、そして Angular・Vue・React・React Native 対応の SurfaceOne コンポーネント。"
       }
     }
   },
@@ -83,8 +83,8 @@
   },
   "indexOne": {
     "status": "Mac では無料",
-    "tagline": "Mac 上で動くプライベートな AI 会議ノート。クラウドスペースはオプションです。",
-    "description": "IndexOne はボットなしで通話の双方を録音し、Mac 上で文字起こしして、録音と照らし合わせて確認できる構造化ノートを作成します。On this Mac スペースでは、録音、文字起こし、アシスタントの Ivy がアカウントなしで動き、ライブラリは暗号化されたデータベースに保存されます。オプションのクラウドスペースはどのブラウザーでも開けます。まずは無料アカウントで始め、必要に応じて有料プランへ。クラウドスペースはエンドツーエンド暗号化ではありません。",
+    "tagline": "Mac と Web で使えるプライベート AI 会議ノート。オプションのクラウドスペース対応。",
+    "description": "IndexOne は Mac 上でボットなしに双方の音声を録音し（リモート用のオプションボットも利用可能）、端末内で文字起こしして音声に紐づく構造化ノートを作成します。On this Mac スペースでは録音・文字起こし・Ivy がアカウント不要で暗号化データベース内に完結します。オプションのクラウドスペースは任意のブラウザで開け、iPhone アプリも準備中です（エンドツーエンド暗号化ではありません）。",
     "audience": "一日の多くを通話で過ごし、確認できるノートを求める人。音声を自分の Mac に残すこともできます。",
     "meta": {
       "macos": "macOS 13.4+",
@@ -94,7 +94,7 @@
     "features": {
       "bothSides": {
         "title": "通話の両側",
-        "description": "あなたのマイクと相手側の音声を、ひとつの読みやすい文字起こしにまとめます。"
+        "description": "Mac のマイクとシステム音声をひとつの文字起こしに統合。リモート会議向けのオプションボットも用意。"
       },
       "whisper": {
         "title": "オンデバイスの Whisper",
@@ -110,7 +110,7 @@
       },
       "encrypted": {
         "title": "暗号化とロック",
-        "description": "Mac 上のひとつの暗号化データベースに加え、フォルダごとに Touch ID でロックできます。"
+        "description": "Mac 上の暗号化 SQLite と Touch ID フォルダロック。ロック中は検索や MCP からも見えません。"
       },
       "ai": {
         "title": "AI は自由に選択",
@@ -138,30 +138,30 @@
   },
   "rigOne": {
     "status": "無料",
-    "tagline": "コーディングエージェントのための macOS ネイティブな管制室。",
-    "description": "RigOne は並んだコーディングエージェントを、目に見える一枚のグラフに変えます。エージェントは一度定義するだけ。キャンバスに置き、ステップをつなぎ、Mac 上のフォルダに対してグラフを実行します。Claude Code と Codex は対等で、依存しない枝は本当に同時に走り、実行が残す証拠はターミナルより長く残ります。",
-    "audience": "複数のコーディングエージェントを使い、作業の進め方を見て再現したい開発者。",
+    "tagline": "コーディングエージェントのための Mac IDE 兼コントロールルーム。",
+    "description": "RigOne は Claude Code、Codex、OpenCode、Gemini CLI をひとつのチームとしてローカルリポジトリ上で動かします。視覚的なワークフローを組むか Auto に目標を渡すと、独立したステップが分離コピーで並列実行され、RigOne 自身がチェックを走らせ、ブランチに入れる前に変更行をすべてレビューできます。",
+    "audience": "Claude Code、Codex、OpenCode、Gemini CLI を使い、並列実行・確実なチェック・IDE 品質のレビューを求める開発者。",
     "meta": {
       "macos": "macOS 13+",
       "silicon": "Apple Silicon",
-      "ownCli": "自分のエージェント CLI"
+      "ownCli": "Claude Code · Codex · OpenCode · Gemini CLI"
     },
     "features": {
       "canvas": {
-        "title": "目に見えるワークフロー",
-        "description": "手順、コマンド、チェック、ループ、リトライを一枚のグラフとして保存。"
+        "title": "視覚的ワークフローと Auto",
+        "description": "エージェント手順、チェック、チェックポイント、再試行をキャンバスで繋ぐか、Auto に目標を委ねられます。"
       },
       "parallel": {
-        "title": "本物の並列実行",
-        "description": "依存しない枝は、ひとりの実行者を待たずに時間の上で重なります。"
+        "title": "分離された並列実行",
+        "description": "独立したステップはそれぞれのコピーで同時実行され、承認するまでブランチには反映されません。"
       },
       "watch": {
-        "title": "読める実行画面",
-        "description": "片側に計画、反対側に各エージェントの発言。質問は留められます。"
+        "title": "IDE レビューとチェック",
+        "description": "変更行をすべて確認してエージェントへコメントを返し、自己申告ではなく RigOne がテストを実行します。"
       },
       "agents": {
-        "title": "使い回せるエージェント",
-        "description": "ベンダー、モデル、ファイル権限、ツール、スキルを役割ごとに一度。"
+        "title": "マルチベンダー編成",
+        "description": "Claude Code、Codex、OpenCode、Gemini CLI、ローカルの Ollama モデルを 1 回の実行で組み合わせ、タスク別のコストも把握できます。"
       },
       "context": {
         "title": "プロジェクトの知識",
@@ -189,11 +189,11 @@
   },
   "surfaceOne": {
     "status": "無料",
-    "tagline": "Angular と Vue のためのデザインシステムとコンポーネントライブラリ。",
-    "description": "SurfaceOne は、どのアプリでも使えるデザインシステムとコンポーネントライブラリです。デザイントークンとスキンは素の CSS、その上に Angular と Vue / Nuxt のコンポーネント。同じトークンを使う React も予定しています。フォームやオーバーレイからチャート、グラフ、録音コントロールまで 70 以上のコンポーネント。",
-    "audience": "Angular や Vue でアプリを作り、デザインシステムを一から書かずに統一した見た目を求めるチーム。",
+    "tagline": "Angular・Vue・React・React Native 対応のデザインシステムとコンポーネント集。",
+    "description": "SurfaceOne はあらゆるアプリで使えるアクセシブルなデザインシステムです。デザイントークンと 6 種類のスキンをプレーン CSS で提供し、Angular 22、Vue 3 / Nuxt、React 19 / Next.js、React Native / Expo 向けコンポーネントを揃えています。70 以上のコンポーネント群を axe-core で WCAG 2.2 AA 検証済み。",
+    "audience": "Angular、Vue、React、React Native でアプリを開発し、ゼロから作らず一貫した UI 基盤を使いたいチーム。",
     "meta": {
-      "frameworks": "Angular · Vue · Nuxt",
+      "frameworks": "Angular · Vue · React · React Native",
       "themes": "ライトとダーク",
       "languages": "9 言語のドキュメント"
     },
@@ -203,16 +203,16 @@
         "description": "フレームワークに依存しない CSS：色、文字、余白、セルフホストのフォント。"
       },
       "skins": {
-        "title": "3 つのスキン、5 つのアクセント",
-        "description": "Studio、Paper、Minimalist。それぞれライトとダーク。"
+        "title": "6 つのスキン、5 つのアクセント",
+        "description": "Studio、Paper、Minimalist、Neumorphism、Material、Surface をそれぞれライト・ダークで提供。"
       },
       "components": {
-        "title": "Angular と Vue のコンポーネント",
-        "description": "シグナルファーストな Angular パーツと Vue 3 / Nuxt 版。コンポーネントごとにエントリポイント。"
+        "title": "Angular・Vue・React・Native",
+        "description": "Signal ファーストの Angular 22 に加え、Vue 3 / Nuxt、React 19 / Next.js、React Native / Expo 版を収録。"
       },
       "docs": {
         "title": "ドキュメントと Storybook",
-        "description": "Angular と Vue のコード付きで 9 言語のドキュメント。全コンポーネントを Storybook に掲載し、axe-core で検証済み。"
+        "description": "9 言語のドキュメントと実コード例、全コンポーネントを Storybook に収録し axe-core で検証。"
       },
       "mcp": {
         "title": "MCP サーバー",
@@ -226,7 +226,7 @@
     "steps": {
       "install": {
         "title": "インストールする",
-        "description": "トークンパッケージと Angular または Vue のコンポーネントを追加します。"
+        "description": "トークンパッケージと Angular・Vue・React・React Native 向けコンポーネントを追加します。"
       },
       "theme": {
         "title": "見た目を選ぶ",
@@ -245,7 +245,7 @@
     "discussions": "ディスカッション"
   },
   "footer": {
-    "tagline": "macOS ファースト · ローカルファースト · プレーンな Markdown"
+    "tagline": "Mac と Web · ローカルファースト · オープン形式"
   },
   "blog": {
     "eyebrow": "MonoOne · ブログ",

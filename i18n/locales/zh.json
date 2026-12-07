@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "小巧软件，默认保护隐私",
-    "description": "MonoOne 打造了 IndexOne（适用于 Mac 和网页的私密 AI 会议笔记）、RigOne（编程智能体控制室）和 SurfaceOne（适用于 Angular 与 Vue 的设计系统）。可免费开始使用。"
+    "title": "与 AI 协作，掌控权在你手中",
+    "description": "MonoOne 打造 IndexOne（适用于 Mac 和网页的私密 AI 会议笔记）、RigOne（Mac 上的编程智能体控制台）和 SurfaceOne（面向 Angular、Vue、React 和 React Native 的设计系统）。"
   },
   "nav": {
     "principles": "理念",
@@ -20,9 +20,9 @@
   },
   "hero": {
     "badge": "独立软件 · Mac 与 Web",
-    "title1": "小巧的软件。",
-    "title2": "默认私密。",
-    "description": "我们打造的工具会把你的数据留在你的设备上，并让你拥有属于自己的文件。",
+    "title1": "与 AI 协作。",
+    "title2": "掌控权在你手中。",
+    "description": "独立的 Mac 应用与开发者工具。数据默认留在你的设备上，以你掌控的开放格式保存。",
     "cta": "了解项目"
   },
   "stats": {
@@ -39,7 +39,7 @@
       },
       "ownFiles": {
         "title": "文件归你所有",
-        "description": "磁盘上的纯 Markdown 文件。没有专有格式，没有锁定，也无需繁琐的导出。"
+        "description": "Markdown 导出、磁盘上的纯文本文件与标准 CSS 变量。无专有格式，无厂商锁定。"
       },
       "private": {
         "title": "默认私密",
@@ -47,7 +47,7 @@
       },
       "mac": {
         "title": "Mac 与 Web",
-        "description": "原生 Mac 应用，已签名并公证。SurfaceOne 是纯 CSS 加上 Angular 与 Vue 组件，适用于任何 Web 应用。"
+        "description": "经过签名与公证的原生 Mac 应用，搭配 Web 应用及适用于 Angular、Vue、React 和 React Native 的 SurfaceOne 组件。"
       }
     }
   },
@@ -83,8 +83,8 @@
   },
   "indexOne": {
     "status": "Mac 上免费",
-    "tagline": "在你的 Mac 上运行的私密 AI 会议笔记，云端空间可选。",
-    "description": "IndexOne 无需机器人即可录下通话双方，在你的 Mac 上转写，并生成可对照录音核对的结构化笔记。在 On this Mac 空间中，录音、转写和助手 Ivy 无需账户即可使用，资料库保存在加密数据库中。可选的云端空间可在任何浏览器中打开：先用免费账户开始，需要更多时再选付费方案。云端空间不提供端到端加密。",
+    "tagline": "适用于 Mac 和网页的私密 AI 会议笔记，支持可选云端空间。",
+    "description": "IndexOne 在 Mac 上无需机器人即可录制通话双方（也支持可选会议机器人用于远程录制），在本地转写并生成可回溯录音的结构化笔记。在 On this Mac 空间中，录制、转写和 Ivy 无需账号即可在加密数据库中运行。可选云端空间可在任意浏览器中打开，iPhone 应用即将推出；云端空间非端到端加密。",
     "audience": "整天开会、希望笔记可以核对的人，也可以选择把音频留在自己的 Mac 上。",
     "meta": {
       "macos": "macOS 13.4+",
@@ -94,7 +94,7 @@
     "features": {
       "bothSides": {
         "title": "通话双方",
-        "description": "你的麦克风和对方的声音，合并为一份清晰的转写稿。"
+        "description": "在 Mac 上将你的麦克风与系统音频合并为清晰转写，或使用可选会议机器人录制远程通话。"
       },
       "whisper": {
         "title": "设备端 Whisper",
@@ -110,7 +110,7 @@
       },
       "encrypted": {
         "title": "加密且可锁定",
-        "description": "Mac 上的一个加密数据库，并支持按文件夹使用 Touch ID 锁定。"
+        "description": "Mac 上的加密 SQLite 数据库，搭配 Touch ID 文件夹锁，锁定后对搜索与 MCP 不可见。"
       },
       "ai": {
         "title": "你的 AI，你做主",
@@ -138,30 +138,30 @@
   },
   "rigOne": {
     "status": "免费",
-    "tagline": "面向编程智能体的原生 macOS 控制室。",
-    "description": "RigOne 把一排编程智能体变成一张看得见的图。智能体定义一次，放到画布上，连好步骤，再对着你 Mac 上的一个文件夹运行这张图。Claude Code 与 Codex 平起平坐，互不依赖的分支真的同时跑，而一次运行留下的证据比它所在的终端活得更久。",
-    "audience": "同时使用多个编程智能体、想要看清并复用工作过程的开发者。",
+    "tagline": "面向编程智能体的 Mac IDE 与控制台。",
+    "description": "RigOne 让 Claude Code、Codex、OpenCode 和 Gemini CLI 作为一个团队在你的本地仓库中协作。构建可视化工作流或将目标交给 Auto：独立步骤在隔离副本中并行运行，由 RigOne 亲自运行检查，你在合入分支前逐行审查改动。",
+    "audience": "使用 Claude Code、Codex、OpenCode 或 Gemini CLI，希望获得并行运行、真实检查与 IDE 级审查的开发者。",
     "meta": {
       "macos": "macOS 13+",
       "silicon": "Apple Silicon",
-      "ownCli": "用你自己的智能体 CLI"
+      "ownCli": "Claude Code · Codex · OpenCode · Gemini CLI"
     },
     "features": {
       "canvas": {
-        "title": "看得见的工作流",
-        "description": "步骤、命令、检查、循环与重试，统统存成一张图。"
+        "title": "可视化工作流与 Auto",
+        "description": "在画布上串联智能体步骤、检查、检查点与重试，或直接将目标交给 Auto。"
       },
       "parallel": {
-        "title": "真正的并行",
-        "description": "互不依赖的分支彼此重叠，而不是排队等一个执行者。"
+        "title": "隔离并行运行",
+        "description": "互不依赖的步骤在各自副本中同时运行；未经你接受，任何改动都不会进入分支。"
       },
       "watch": {
-        "title": "读得懂的运行",
-        "description": "一边是计划，一边是每个智能体说的话，问题就钉在那里。"
+        "title": "IDE 级审查与检查",
+        "description": "逐行检查改动并给智能体留言，由 RigOne 亲自运行测试而不是轻信口头完成。"
       },
       "agents": {
-        "title": "可复用的智能体",
-        "description": "供应商、模型、文件权限、工具与技能，按角色选一次。"
+        "title": "多厂商协作团队",
+        "description": "在同一次运行中混用 Claude Code、Codex、OpenCode、Gemini CLI 与本地 Ollama 模型，并按任务追踪费用。"
       },
       "context": {
         "title": "属于项目的知识",
@@ -189,11 +189,11 @@
   },
   "surfaceOne": {
     "status": "免费",
-    "tagline": "面向 Angular 和 Vue 的设计系统与组件库。",
-    "description": "SurfaceOne 是任何应用都能使用的设计系统和组件库。设计令牌和皮肤是纯 CSS，在其之上是 Angular 与 Vue / Nuxt 组件，React 也计划基于同一套令牌推出。70 多个组件，从表单、浮层到图表、关系图和录制控件。",
-    "audience": "使用 Angular 或 Vue 构建应用、想要统一外观又不想从零编写设计系统的团队。",
+    "tagline": "面向 Angular、Vue、React 和 React Native 的设计系统与组件库。",
+    "description": "SurfaceOne 是任何应用都能使用的无障碍设计系统。设计变量与六套皮肤以纯 CSS 提供，配套 Angular 22、Vue 3 / Nuxt、React 19 / Next.js 与 React Native / Expo 组件。70 多个组件族，通过 axe-core 的 WCAG 2.2 AA 检查。",
+    "audience": "使用 Angular、Vue、React 或 React Native 构建应用、希望拥有统一设计系统而无需从零造轮子的团队。",
     "meta": {
-      "frameworks": "Angular · Vue · Nuxt",
+      "frameworks": "Angular · Vue · React · React Native",
       "themes": "浅色与深色",
       "languages": "9 种语言的文档"
     },
@@ -203,16 +203,16 @@
         "description": "与框架无关的 CSS：颜色、字体、间距和自托管字体文件。"
       },
       "skins": {
-        "title": "三种皮肤，五种强调色",
-        "description": "Studio、Paper 和 Minimalist，均有浅色和深色版本。"
+        "title": "六套皮肤，五种强调色",
+        "description": "Studio、Paper、Minimalist、Neumorphism、Material 与 Surface，均支持浅色和深色模式。"
       },
       "components": {
-        "title": "Angular 与 Vue 组件",
-        "description": "基于 signal 的 Angular 部件，配有 Vue 3 和 Nuxt 版本，每个组件一个入口。"
+        "title": "Angular、Vue、React 与 Native",
+        "description": "基于 Signal 的 Angular 22 组件，配套 Vue 3 / Nuxt、React 19 / Next.js 与 React Native / Expo 版本。"
       },
       "docs": {
         "title": "文档与 Storybook",
-        "description": "九种语言的文档，附 Angular 与 Vue 代码，每个组件都在 Storybook 中，并经 axe-core 检查。"
+        "description": "九种语言文档与实时代码示例，每个组件均收录于 Storybook 并经 axe-core 检查。"
       },
       "mcp": {
         "title": "MCP 服务器",
@@ -226,7 +226,7 @@
     "steps": {
       "install": {
         "title": "安装",
-        "description": "添加 tokens 包以及 Angular 或 Vue 组件。"
+        "description": "添加设计变量包以及 Angular、Vue、React 或 React Native 组件包。"
       },
       "theme": {
         "title": "选择外观",
@@ -245,7 +245,7 @@
     "discussions": "讨论"
   },
   "footer": {
-    "tagline": "macOS 优先 · 本地优先 · 纯 Markdown"
+    "tagline": "Mac 与 Web · 本地优先 · 开放格式"
   },
   "blog": {
     "eyebrow": "MonoOne · 博客",
