@@ -18,6 +18,13 @@ const year = new Date().getFullYear()
     </p>
 
     <template #right>
+      <a
+        :href="`mailto:${site.contactEmail}`"
+        class="mr-3 inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-highlighted underline-offset-4 hover:underline active:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
+        <UIcon name="i-lucide-mail" class="size-[17px]" aria-hidden="true" />
+        {{ site.contactEmail }}
+      </a>
       <UButton
         :to="site.github"
         target="_blank"

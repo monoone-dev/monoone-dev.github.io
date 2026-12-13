@@ -22,6 +22,7 @@ export interface Project {
 }
 
 export const site = {
+  contactEmail: 'one@monoone.dev',
   name: 'MonoOne',
   url: 'https://monoone.dev',
   github: 'https://github.com/monoone-dev',
