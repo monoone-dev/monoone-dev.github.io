@@ -245,7 +245,25 @@
     "discussions": "讨论"
   },
   "footer": {
-    "tagline": "Mac 与 Web · 本地优先 · 开放格式"
+    "tagline": "Mac 与 Web · 本地优先 · 开放格式",
+    "company": "公司信息"
+  },
+  "company": {
+    "page": {
+      "eyebrow": "MonoOne · 公司",
+      "title": "公司信息",
+      "description": "MonoOne 软件由以下在波兰注册的企业发布。"
+    },
+    "fields": {
+      "legalName": "企业名称",
+      "address": "注册地址",
+      "taxId": "税号 (NIP)",
+      "regon": "REGON",
+      "email": "电子邮件",
+      "website": "网站",
+      "registry": "公共登记"
+    },
+    "registryLink": "波兰企业登记 (CEIDG) 记录"
   },
   "blog": {
     "eyebrow": "MonoOne · 博客",

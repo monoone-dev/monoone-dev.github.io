@@ -245,7 +245,25 @@
     "discussions": "Discussions"
   },
   "footer": {
-    "tagline": "Mac & web · local-first · formats ouverts"
+    "tagline": "Mac & web · local-first · formats ouverts",
+    "company": "Mentions légales"
+  },
+  "company": {
+    "page": {
+      "eyebrow": "MonoOne · Entreprise",
+      "title": "Mentions légales",
+      "description": "Les logiciels MonoOne sont publiés par l’entreprise ci-dessous, immatriculée en Pologne."
+    },
+    "fields": {
+      "legalName": "Raison sociale",
+      "address": "Adresse",
+      "taxId": "Numéro fiscal (NIP)",
+      "regon": "REGON",
+      "email": "E-mail",
+      "website": "Site web",
+      "registry": "Registre public"
+    },
+    "registryLink": "Inscription au registre polonais des entreprises (CEIDG)"
   },
   "blog": {
     "eyebrow": "MonoOne · Blog",

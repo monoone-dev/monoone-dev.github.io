@@ -30,6 +30,19 @@ export const site = {
   discussions: 'https://github.com/monoone-dev/index-one-landing-page/discussions'
 }
 
+export const company = {
+  legalName: 'Jakub Gawroński',
+  street: 'ul. Jacka Malczewskiego 85/49',
+  postalCode: '80-107',
+  city: 'Gdańsk',
+  countryCode: 'PL',
+  taxId: '8431621900',
+  regon: '384951150',
+  registry: 'https://aplikacja.ceidg.gov.pl/ceidg/ceidg.public.ui/SearchDetails.aspx?Id=693a02bb-a706-4372-8976-06fcfddd7589',
+  emails: ['one@monoone.dev', 'kontakt@monoone.dev'],
+  domain: 'monoone.dev'
+}
+
 export const flags: Record<string, string> = {
   en: 'i-circle-flags-gb',
   pl: 'i-circle-flags-pl',
