@@ -245,7 +245,25 @@
     "discussions": "Dyskusje"
   },
   "footer": {
-    "tagline": "Mac i web · najpierw lokalnie · otwarte formaty"
+    "tagline": "Mac i web · najpierw lokalnie · otwarte formaty",
+    "company": "Dane firmy"
+  },
+  "company": {
+    "page": {
+      "eyebrow": "MonoOne · Firma",
+      "title": "Dane firmy",
+      "description": "Oprogramowanie MonoOne wydaje przedsiębiorca wskazany poniżej, zarejestrowany w Polsce."
+    },
+    "fields": {
+      "legalName": "Firma",
+      "address": "Adres",
+      "taxId": "NIP",
+      "regon": "REGON",
+      "email": "E-mail",
+      "website": "Strona internetowa",
+      "registry": "Rejestr publiczny"
+    },
+    "registryLink": "Wpis w Centralnej Ewidencji i Informacji o Działalności Gospodarczej (CEIDG)"
   },
   "blog": {
     "eyebrow": "MonoOne · Blog",

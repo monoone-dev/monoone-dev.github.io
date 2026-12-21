@@ -3,7 +3,7 @@ import { postPages, posts } from './shared/blog'
 
 const pageRoutes = locales.flatMap((l) => {
   const prefix = l.code === 'en' ? '' : `/${l.code}`
-  return ['projects/', 'blog/', ...posts.flatMap(postPages)].map(page => `${prefix}/${page.replace(/\/$/, '')}`)
+  return ['projects/', 'blog/', 'company/', ...posts.flatMap(postPages)].map(page => `${prefix}/${page.replace(/\/$/, '')}`)
 })
 
 const base = (process.env.NUXT_APP_BASE_URL || '/').replace(/\/*$/, '/')

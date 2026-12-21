@@ -245,7 +245,25 @@
     "discussions": "ディスカッション"
   },
   "footer": {
-    "tagline": "Mac と Web · ローカルファースト · オープン形式"
+    "tagline": "Mac と Web · ローカルファースト · オープン形式",
+    "company": "事業者情報"
+  },
+  "company": {
+    "page": {
+      "eyebrow": "MonoOne · 事業者",
+      "title": "事業者情報",
+      "description": "MonoOne のソフトウェアは、ポーランドで登録された以下の事業者が発行しています。"
+    },
+    "fields": {
+      "legalName": "事業者名",
+      "address": "所在地",
+      "taxId": "納税者番号 (NIP)",
+      "regon": "REGON",
+      "email": "メール",
+      "website": "ウェブサイト",
+      "registry": "公的登録"
+    },
+    "registryLink": "ポーランド事業者登録 (CEIDG) の記載"
   },
   "blog": {
     "eyebrow": "MonoOne · ブログ",

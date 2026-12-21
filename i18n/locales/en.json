@@ -245,7 +245,25 @@
     "discussions": "Discussions"
   },
   "footer": {
-    "tagline": "Mac & web · local-first · open formats"
+    "tagline": "Mac & web · local-first · open formats",
+    "company": "Company details"
+  },
+  "company": {
+    "page": {
+      "eyebrow": "MonoOne · Company",
+      "title": "Company details",
+      "description": "MonoOne software is published by the business below, registered in Poland."
+    },
+    "fields": {
+      "legalName": "Legal name",
+      "address": "Registered address",
+      "taxId": "Tax ID (NIP)",
+      "regon": "REGON",
+      "email": "Email",
+      "website": "Website",
+      "registry": "Public registry"
+    },
+    "registryLink": "Entry in the Polish business register (CEIDG)"
   },
   "blog": {
     "eyebrow": "MonoOne · Blog",

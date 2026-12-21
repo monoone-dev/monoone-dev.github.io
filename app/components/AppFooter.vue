@@ -2,6 +2,7 @@
 import { site } from '~/data/site'
 
 const { t } = useI18n()
+const localePath = useLocalePath()
 const year = new Date().getFullYear()
 </script>
 
@@ -9,7 +10,13 @@ const year = new Date().getFullYear()
   <UFooter>
     <template #left>
       <p class="text-sm text-muted">
-        © {{ year }} {{ site.name }}
+        © {{ year }} {{ site.name }} ·
+        <NuxtLink
+          :to="localePath('/company')"
+          class="underline-offset-4 hover:underline"
+        >
+          {{ t('footer.company') }}
+        </NuxtLink>
       </p>
     </template>
 
